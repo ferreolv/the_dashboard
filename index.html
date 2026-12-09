@@ -2524,6 +2524,8 @@ button.breathCore:focus-visible{outline:2px solid var(--accentDark);outline-offs
 .tile button.pushReset,.tile.completed button.pushReset{position:absolute;right:0;top:0;width:26px;height:26px;min-height:0!important;padding:0!important;border:none!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--dim)!important;font-size:14px;opacity:.7;z-index:4}
 .tile button.pushReset:hover{opacity:1;background:color-mix(in srgb,var(--accent) 12%,transparent)!important;border:none!important;transform:none}
 .tile.completed button.pushReset{color:rgba(255,255,255,.8)!important}
+/* on Today the corner belongs to ⤢: the reset waits in the pop-up */
+.grid>.tile button.pushReset{display:none!important}
 button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3px}
 /* --- World: a small newspaper page --- */
 .newsPage{font-family:Georgia,'Iowan Old Style','Times New Roman',serif;color:var(--ink)}
@@ -3250,6 +3252,64 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
 .insSustainItem{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;background:rgba(255,255,255,.55);font-size:18px;line-height:1}
 .insSustainItem b{font-size:12px;font-weight:900;color:var(--accentDark);font-variant-numeric:tabular-nums}
 .insSustainItem.zero{opacity:.45}
+/* A tile's own record in its pop-up, under the tile: white glass cards in the tile's colour
+   (the same cards as Insights). The Streak tile's pop-up lays out the records, the month with
+   the ice and the four-week table. */
+.tileInsights{display:grid;gap:12px;padding:16px 24px 28px;color:#1f2a33}
+.tileInsights .insCard{grid-column:auto}
+.tileInsights .insRecords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tileInsights .insRecord b{font-size:26px}
+.tileInsights .srPair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.tileInsights .srSide{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tileInsights .insIce{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.tileInsights .insIceBig{margin:0;gap:12px}
+.tileInsights .insIceCube{width:40px;height:40px;border-radius:11px}
+.tileInsights .insIceBig b{font-size:44px;line-height:1}
+/* the Streak tile in its pop-up: the flame and today's share, the records sit below it */
+.tileFocusBody .statsCard{height:200px;padding:0!important;justify-content:center!important;cursor:default}
+.tileFocusBody .statsCore{width:160px;height:184px}
+.tileFocusBody .statsPct{font-size:34px}
+.tileFocusBody .statsRow{display:none}
+/* Push-ups in its pop-up: the same pile of plates at the tile's own scale */
+.tileFocusBody .pushRack{width:min(270px,100%);container-type:inline-size}
+.tileInsights .insSustain{flex-direction:row;align-items:center;gap:20px}
+.tileInsights .insSustainBig{flex:none}
+.tileInsights .insSustainGrid{flex:1;grid-template-columns:repeat(8,minmax(0,1fr))}
+.tileInsights .insPush .pushLine{height:84px;margin-top:4px}
+.tileInsights .insPush .wrevAxis{color:#1f2a33}
+.trChartHead{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:750;color:#4f5b66}
+.trChartHead b{font-size:18px;font-weight:900;letter-spacing:-.03em;color:#1f2a33;margin-right:2px}
+.trCard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;padding:16px 18px}
+.trNums{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;min-width:0}
+.trNow{display:grid;grid-template-columns:auto auto;grid-template-areas:"icon num" "lbl lbl";align-items:center;column-gap:3px;color:var(--accent)}
+.trNow .insIcon{grid-area:icon;width:24px;height:24px}
+.trNow b{grid-area:num;font-size:44px;font-weight:900;letter-spacing:-.05em;line-height:.92;color:color-mix(in srgb,var(--accent) 58%,#14181f);font-variant-numeric:tabular-nums}
+.trNow.zero{opacity:.5}
+.trNow small,.trNum small{grid-area:lbl;display:block;margin-top:4px;font-size:9.5px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#6a7682;white-space:nowrap}
+.trNum b{display:block;font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1;color:#1f2a33;font-variant-numeric:tabular-nums}
+.trDots{display:grid;grid-template-columns:repeat(7,26px);row-gap:5px}
+.trWd{text-align:center;font-size:9px;font-weight:850;letter-spacing:.06em;color:#8a95a0;padding-bottom:2px}
+.trDot{position:relative;display:grid;place-items:center;height:20px}
+.trDot::before{content:"";position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:rgba(40,52,64,.10)}
+.trDot.done::before{background:var(--accent)}
+.trDot.pending::before{background:transparent;box-shadow:inset 0 0 0 2px var(--accent)}
+.trDot.future::before,.trDot.before::before{background:rgba(40,52,64,.04)}
+.trDot.today.done::before{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+.trDot.link::after{content:"";position:absolute;z-index:0;top:50%;left:0;right:0;height:6px;margin-top:-3px;background:color-mix(in srgb,var(--accent) 45%,#fff)}
+.trDot.linkStart::after{left:50%}
+.trDot.linkEnd::after{right:50%}
+.trDot.linkStart.linkEnd::after{display:none}
+@media(max-width:639px){
+  .tileInsights{padding:14px 14px 26px;gap:10px}
+  .tileInsights .srPair{grid-template-columns:1fr}
+  .tileInsights .srSide{order:-1}
+  .tileInsights .insSustain{flex-direction:column;align-items:stretch}
+  .tileFocusSurface[data-tileid="habits"] .tileFocusBody{padding-top:44px}
+  .tileInsights .insSustainGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .trCard{padding:14px}
+  .trNums{gap:10px 18px}
+  .trDots{width:100%;grid-template-columns:repeat(7,minmax(0,1fr))}
+}
 
 /* ---- Reminders: booking a chosen day (words, time, how it repeats) ---- */
 .agendaRepeat{display:flex;flex-wrap:wrap;gap:5px}
@@ -5469,7 +5529,7 @@ function WidgetGlyph({name}){
   const paths={expand:<><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></>,play:<path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/>,stop:<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>,send:<path d="M12 20V4m-6 6 6-6 6 6"/>,folder:<path d="M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/>,pause:<><path d="M8 5v14M16 5v14" strokeWidth="3"/></>,reset:<><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></>,plus:<path d="M12 5v14M5 12h14"/>,history:<><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6M12 8v5l3 2"/></>,chat:<path d="M20 11a8 8 0 0 1-8 8H4l1.5-4A8 8 0 1 1 20 11Z"/>,saved:<><path d="m8 12 3 3 5-6"/><circle cx="12" cy="12" r="9"/></>,eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>};
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]||paths.expand}</svg>;
 }
-function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,status,statusHelp,contentState,onTap,onMoveStart,onMoveBy,children}){
+function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,status,statusHelp,contentState,onTap,onMoveStart,onMoveBy,insights,children}){
   const t=themeVars(id,done),tileCols=Math.min(size.c,cols);
   const [expanded,setExpanded]=useState(false),[closing,setClosing]=useState(false);
   const [contentHost]=useState(()=>{const node=document.createElement("div");node.className="content";return node;});
@@ -5495,7 +5555,8 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
      through its own control instead. */
   const expandable=true;
   const [hasMore,setHasMore]=useState(false);
-  const canExpand=expandable&&(TILE_ALWAYS_EXPAND.has(id)||hasMore);
+  /* a tile with its own record (streaks, history) always opens: the record lives in the pop-up */
+  const canExpand=expandable&&(TILE_ALWAYS_EXPAND.has(id)||hasMore||!!insights);
   useLayoutEffect(()=>{
     if(expanded){fitPreview(null,contentHost,false);return;}
     const tile=tileRef.current,grid=tile?.parentElement;if(!tile||!grid)return;
@@ -5535,6 +5596,7 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
       </div>
       {expanded&&<DashboardModal label={label} onClose={close} overlayClassName={"tileFocusOverlay"+(closing?" isClosing":"")} className={"tileFocus"+(done?" completed":"")}>
         <div className={"tile tileFocusSurface"+(done?" completed":"")} data-tileid={id} style={t}><button type="button" className="tileFocusClose" aria-label={"Close "+label} onClick={close}>×</button><div ref={focusRef} className="tileFocusBody"/></div>
+        {insights&&<div className="tileInsights" data-tileid={id} style={themeVars(id,false)}>{insights()}</div>}
       </DashboardModal>}
     </section>
   </TilePresentationContext.Provider>;
@@ -6687,29 +6749,46 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     let perfect=0,span=0; for(let d=0; d<30; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; span++; if(isPerfectDay(k)) perfect++; }
     const current=strictStreak(streakDay); return {current,best:Math.max(current,bestStreak(streakDay)),perfect,span};
   })():{current:0,best:0,perfect:0,span:0};
-  const insightSections=page!=="insights"?[]:(()=>{
-    const defs=[
-      ["goals","Goals",k=>(goalsLog[k]||[]).length>0&&(goalsLog[k]||[]).every(g=>g.done)],
-      ["habits","Habits",k=>habits.length>0&&habits.every(h=>habitLog[k]&&habitLog[k][h.id])],
-      ["pushups","Push-ups",k=>(pushLog[k]||0)>0],
-      ...ritualScoreIds.map(id=>[id,DAILY_TILE_LABELS[id]||({breathing:"Breathe",note:"Note",recall:"Recall",sustain:"Sustainability"})[id]||id,id==="note"?(k=>!!String(notes[k]||"").trim()):(k=>ritualDoneOn(k,id))])
-    ];
-    return defs.map(([id,label,done])=>{
-      let total=0,last30=0,span=0; for(let d=0; d<365; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(done(k)){ total++; if(d<30) last30++; } if(d<30) span++; }
-      const week=Array.from({length:7},(_,i)=>done(addDays(todayKey,i-6)));
-      return {id,label,done,current:strictStreak(done),best:bestStreak(done),total,rate:span?Math.round(last30/span*100):0,week,active:activeNow.has(id)};
-    }).filter(x=>x.active||x.total>0);
-  })();
-  const insightOverall=page!=="insights"?null:(()=>{
+  /* Each tile's own record, for its pop-up and for Insights: the tile's done-per-day rule, the
+     current and best runs, the 30-day rate and the total. Worked out only when asked. */
+  const STAT_LABELS={goals:"Goals",habits:"Habits",pushups:"Push-ups",breathing:"Breathe",note:"Note",recall:"Recall",sustain:"Sustainability",country:"Country"};
+  const statDone=id=>id==="goals"?(k=>(goalsLog[k]||[]).length>0&&(goalsLog[k]||[]).every(g=>g.done))
+    :id==="habits"?(k=>habits.length>0&&habits.every(h=>habitLog[k]&&habitLog[k][h.id]))
+    :id==="pushups"?(k=>(pushLog[k]||0)>0)
+    :id==="note"?(k=>!!String(notes[k]||"").trim())
+    :ritualScoreIds.includes(id)?(k=>ritualDoneOn(k,id)):null;
+  const tileStats=id=>{
+    const done=statDone(id); if(!done) return null;
+    let total=0,last30=0,span=0; for(let d=0; d<365; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(done(k)){ total++; if(d<30) last30++; } if(d<30) span++; }
+    const week=Array.from({length:7},(_,i)=>done(addDays(todayKey,i-6)));
+    return {id,label:({goals:"Goals",habits:"Habits",pushups:"Push-ups"})[id]||DAILY_TILE_LABELS[id]||STAT_LABELS[id]||id,done,firstDay,current:strictStreak(done),best:bestStreak(done),total,rate:span?Math.round(last30/span*100):0,week,active:activeNow.has(id)};
+  };
+  const insightSections=page!=="insights"?[]:["goals","habits","pushups",...ritualScoreIds].map(tileStats).filter(x=>x&&(x.active||x.total>0));
+  const overallStats=()=>{
     let sum=0,n=0; for(let d=0; d<30; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; const c=dayCompletion(k); if(c!=null){ sum+=c; n++; } }
     return { current:strictStreak(streakDay), best:bestStreak(streakDay), perfect:ice.perfect, rate:n?Math.round(sum/n*100):0 };
-  })();
-  const insightSustain=page!=="insights"?null:(()=>{
+  };
+  const insightOverall=page!=="insights"?null:overallStats();
+  const sustainSummary=()=>{
     const thrownOn=k=>{ if(k<firstDay||!activeForDay(k).has("sustain")) return null; const rec=k===todayKey?{out:sustainOut}:load("sustain:"+k,null); return rec&&Array.isArray(rec.out)?rec.out:[]; };
     let clean=0,span=0; for(let d=0; d<30; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(!activeForDay(k).has("sustain")) continue; span++; if(ritualDoneOn(k,"sustain")) clean++; }
     if(!span&&!activeNow.has("sustain")) return null;
     return { clean, span, items:SUSTAIN_ITEMS.map(it=>({id:it.id,emoji:it.emoji,label:it.label,n:sustainStreak(it.id,thrownOn,todayKey,addDays)})) };
-  })();
+  };
+  const insightSustain=page!=="insights"?null:sustainSummary();
+  /* What each tile's pop-up shows under the tile: its record first, then what only it tracks.
+     The Streak tile holds the whole day: records, the month where ice is placed, every row. */
+  const historyRows=()=>[...habitHistoryRows(habits,habitLog,freezes),...["goals","pushups",...ritualScoreIds].map(tileStats).filter(x=>x&&(x.active||x.total>0)).map((x,i)=>({key:"s"+x.id,group:i===0?"Tiles":null,label:x.label,color:(COL[x.id]||{}).v||"#7B8190",done:x.done}))];
+  const record=(id,extra)=>()=><TileRecord s={tileStats(id)} extra={extra}/>;
+  const tileInsights=page!=="dashboard"?{}:{
+    ...Object.fromEntries(ritualScoreIds.map(id=>[id,record(id)])),
+    goals:record("goals",[[goalsHit7,"done · 7 days"]]),
+    recall:record("recall",[[learned7,"learned · 7 days"],[recallList.length,"cards"]]),
+    habits:()=><><TileRecord s={tileStats("habits")}/>{habits.length>0&&<HistoryTable rows={habitHistoryRows(habits,habitLog,freezes).map(r=>({...r,group:null}))} initialRange={28}/>}</>,
+    pushups:()=><><TileRecord s={tileStats("pushups")}/><section className="insCard insPush"><div className="trChartHead"><span><b>{pushTotal14}</b> in 14 days</span><span><b>~{pushAvg14}</b> a day</span></div><PushBars values={push14}/><div className="wrevAxis"><span>2w ago</span><span>1w</span><span>today</span></div></section></>,
+    sustain:()=>{ const sus=sustainSummary(); return <><TileRecord s={tileStats("sustain")}/>{sus&&<SustainRecord s={sus}/>}</>; },
+    stats:()=><StreakRecord overall={overallStats()} ice={ice} dayCompletion={dayCompletion} firstDay={firstDay} isPerfectDay={isPerfectDay} dayIces={dayIces} onToggleIce={toggleDayIce} rows={historyRows()}/>,
+  };
   const planDl=k=>{ if(k===todayKey) return "Today"; const [y,m,d]=String(k).split("-").map(Number); return y&&m&&d ? WEEKDAY_NAMES[new Date(y,m-1,d).getDay()] : ""; };
   const sz=id=>curatedTileSize(id,cols);
   const packed=page==="dashboard"?packTiles(order.filter(id=>activeNow.has(id)&&CURATED_TILE_LAYOUT[id]).map(id=>{ const z=sz(id); return {id,c:z.c,r:z.r}; }),cols,tilePins[cols]||{}):{};
@@ -6721,7 +6800,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const generated=DAILY_CONTENT_KEYS.includes(id), ready=!generated||validDailyTile(id,view[id]);
     const state=generated&&!ready?dailyStateFor(id):null;
     const visualDone=ready&&(!!done||!!manualTileDone[id]);
-    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={page==="library"?libraryCorner:topright} cornerOutside={!!libraryCorner} status={page==="library"&&!onDaily?"Not on Today · use +":generated&&ready?"Saved today":null} statusHelp={page==="library"&&!onDaily?"Use the + button to make this tile visible on Today.":undefined} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state}/>:children}</Tile>;
+    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={page==="library"?libraryCorner:topright} cornerOutside={!!libraryCorner} status={page==="library"&&!onDaily?"Not on Today · use +":generated&&ready?"Saved today":null} statusHelp={page==="library"&&!onDaily?"Use the + button to make this tile visible on Today.":undefined} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state}/>:children}</Tile>;
   };
   const RetryNote=()=>null;
 
@@ -7402,9 +7481,9 @@ const MONTH_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","N
 /* Streak: the flame is the gauge. Its silhouette fills from the bottom like a liquid as today's
    tiles get done, the percentage riding on it; at 100% the flame is full, the number gives way
    and it flickers. Under it: the current streak, the best one and the perfect days of the last
-   30. Tapping the tile opens Insights. */
+   30. Its pop-up holds the record: the month where ice is placed and four weeks of every tile. */
 const STATS_FLAME="M50 4c14 20 34 37 34 68a34 34 0 0 1-68 0c0-15 7-26 15-34 1 11 9 18 9 18C37 37 42 22 50 4Z";
-/* Tapping the tile only marks it done, like any other tile; Insights opens from the menu. */
+/* Tapping the tile only marks it done, like any other tile; ⤢ opens the record. */
 function StatsCard({pct,current,best,perfect,span}){
   const id=React.useId().replace(/:/g,"");
   const p=Math.max(0,Math.min(100,Math.round(Number(pct)||0))), full=p>=100;
@@ -8437,8 +8516,8 @@ function CompletionCalendar({dayCompletion,firstDay,isPerfectDay,dayIces,iceAvai
   </section>;
 }
 
-function HistoryTable({rows}){
-  const [range,setRange]=useState(7);
+function HistoryTable({rows,initialRange=7}){
+  const [range,setRange]=useState(initialRange);
   const [weeks,setWeeks]=useState(0);
   const end=range===7?addDays(mondayOf(todayKey),6+7*weeks):addDays(todayKey,28*weeks);
   const days=Array.from({length:range},(_,i)=>addDays(end,i-range+1));
@@ -8465,10 +8544,61 @@ function HistoryTable({rows}){
   </section>;
 }
 
+/* One row per habit for a history table: its colour, its done days and the days an ice covered. */
+const habitHistoryRows=(habits,habitLog,freezes)=>habits.map((h,i)=>{ const {icon,label}=splitHabit(h); return {key:"h"+h.id,group:i===0?"Habits":null,icon,label:label||h.name,color:HABIT_STREAK_COLORS[i%HABIT_STREAK_COLORS.length],done:k=>!!(habitLog[k]&&habitLog[k][h.id]),frozen:k=>(freezes[h.id]||[]).includes(k)}; });
+
+/* A tile's own record, under the tile in its pop-up: the current run with its flame, the best
+   run, the last 30 days and the total, then the last four weeks as dots in the tile's colour
+   (Monday first; a run of done days is joined by one band). */
+function TileRecord({s,extra=[]}){
+  if(!s) return null;
+  const start=addDays(mondayOf(todayKey),-21), days=Array.from({length:28},(_,i)=>addDays(start,i));
+  const state=k=>k>todayKey?"future":k<s.firstDay?"before":s.done(k)?"done":k===todayKey?"pending":"missed";
+  const runs=calendarRuns(days,k=>state(k)==="done");
+  const nums=[[s.best,"best"],[s.rate+"%","30 days"],[s.total,"total"],...extra];
+  return <section className="insCard trCard" aria-label={`${s.label}: ${s.current} day streak, best ${s.best}, ${s.rate}% of the last 30 days, ${s.total} in all`}>
+    <div className="trNums">
+      <div className={"trNow"+(s.current?"":" zero")}><InsIcon name="flame" color="currentColor"/><b>{s.current}</b><small>{s.current===1?"day":"days"}</small></div>
+      {nums.map(([v,l])=><div key={l} className="trNum"><b>{v}</b><small>{l}</small></div>)}
+    </div>
+    <div className="trDots" role="img" aria-label="Last four weeks">
+      {WEEKDAY_LETTERS.map((d,i)=><span key={"w"+i} className="trWd">{d}</span>)}
+      {days.map((k,i)=>{ const st=state(k), r=runs[i];
+        return <span key={k} className={"trDot "+st+(r.on?" link":"")+(r.start?" linkStart":"")+(r.end?" linkEnd":"")+(k===todayKey?" today":"")} title={shortDate(k)+(st==="done"?" · done":st==="missed"?" · missed":"")}/>; })}
+    </div>
+  </section>;
+}
+/* Sustainability's own numbers: the low-carbon days of the last 30, and how long each item has
+   stayed out of the tray. */
+function SustainRecord({s}){
+  return <section className="insCard insSustain">
+    <div className="insSustainBig"><b>{s.clean}</b><span>low‑carbon days<small>of the last {s.span}</small></span></div>
+    <div className="insSustainGrid" aria-label="Days in a row each item stayed out of the tray">{s.items.map(x=><div key={x.id} className={"insSustainItem"+(x.n?"":" zero")} title={x.label+": "+x.n+" days in a row"}><span aria-hidden="true">{x.emoji}</span><b>{x.n}d</b></div>)}</div>
+  </section>;
+}
+/* The Streak tile's pop-up holds the whole day: the four records, the month where an ice is
+   placed on a missed day (or taken back), the ice left, and every habit and tile over four weeks. */
+function StreakRecord({overall,ice,dayCompletion,firstDay,isPerfectDay,dayIces,onToggleIce,rows}){
+  const records=[["flame","#FF8A3D",overall.current,"streak"],["medal","#C04CF0",overall.best,"best"],["list","#F0507A",overall.perfect,"perfect days"],["flag","#22B573",overall.rate+"%","30 days"]];
+  return <>
+    <div className="srPair">
+      <CompletionCalendar dayCompletion={dayCompletion} firstDay={firstDay} isPerfectDay={isPerfectDay} dayIces={dayIces} iceAvailable={ice.available} onToggleIce={onToggleIce}/>
+      <div className="srSide">
+        <section className="insRecords">{records.map(([icon,color,v,l])=><div key={l} className="insCard insRecord"><InsIcon name={icon} color={color}/><b>{v}</b><span>{l}</span></div>)}</section>
+        <section className="insCard insIce" style={{"--c":"#38BDF8"}}>
+          <div className="insIceBig"><span className="insIceCube" aria-hidden="true"/><b>{ice.available}</b></div>
+          <p className="insMuted">{ice.perfect} earned · {ice.used} used</p>
+        </section>
+      </div>
+    </div>
+    <HistoryTable rows={rows} initialRange={28}/>
+  </>;
+}
+
 function InsightsPage({sustain,overall,sections,habits,habitLog,freezes,ice,icesSpent,dayIces,onToggleIce,isPerfectDay,dayCompletion,firstDay,push14,pushTotal14,pushAvg14,goalsHit7,learned7,recallTotal}){
   if(!overall) return null;
   const rows=[
-    ...habits.map((h,i)=>{ const {icon,label}=splitHabit(h); return {key:"h"+h.id,group:i===0?"Habits":null,icon,label:label||h.name,color:HABIT_STREAK_COLORS[i%HABIT_STREAK_COLORS.length],done:k=>!!(habitLog[k]&&habitLog[k][h.id]),frozen:k=>(freezes[h.id]||[]).includes(k)}; }),
+    ...habitHistoryRows(habits,habitLog,freezes),
     ...sections.filter(x=>x.id!=="habits").map((x,i)=>({key:"s"+x.id,group:i===0?"Tiles":null,label:x.label,color:(COL[x.id]||{}).v||"#7B8190",done:x.done}))
   ];
   const records=[["flame","#FF8A3D",overall.current,"Current streak"],["medal","#C04CF0",overall.best,"Best streak"],["list","#F0507A",overall.perfect,"Perfect days"],["flag","#22B573",overall.rate+"%","30-day success"]];
