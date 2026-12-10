@@ -2715,45 +2715,14 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
    No card inside the card: the record is flat on the surface, under a hairline. Its colours run
    through variables so a full-colour (done) tile turns them white. */
 .insCard{position:relative;color:inherit}
-.insCardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.insCardHead h2{margin:0;font-size:13px;font-weight:850;letter-spacing:-.01em;color:var(--rec-ink,#1f2a33)}
-.insNav{display:flex;align-items:center;gap:6px}
-.insNav>button{width:24px;height:24px;border:none;border-radius:50%;background:rgba(255,255,255,.6);color:var(--c,#1f2a33);font-size:15px;font-weight:800;cursor:pointer;line-height:1}
-.insNav>button:disabled{opacity:.3;cursor:default}
-.insSeg{display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.5)}
-.insSeg button{height:21px;padding:0 9px;border:none;border-radius:99px;background:transparent;font:800 10px/1 'Nunito',sans-serif;color:#556270;cursor:pointer}
-.insSeg button.on{background:#fff;color:#1f2a33;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .insMuted{font-size:11px;font-weight:700;color:#6a7682;margin:0}
 .insIcon{width:16px;height:16px}
 /* records */
 /* calendar + side */
-.insCalendar .insCardHead h2{color:color-mix(in srgb,var(--c) 72%,#1f1235)}
-.insCalIceCount{display:inline-flex;align-items:center;gap:4px;margin-right:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#E6F6FF;color:#0E6E9A;font:850 12px/1 'Nunito',sans-serif}
-.insCalIceCount .insDayGlyph{width:16px;height:16px}
-.insCalGrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
-.insCalWd{text-align:center;font-size:9.5px;font-weight:850;letter-spacing:.08em;color:color-mix(in srgb,var(--c) 60%,#3a3550);padding-bottom:4px}
-.insCalDay{position:relative;display:grid;place-items:center;height:38px;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit}
-button.insCalDay{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.insCalDay>*{position:relative;z-index:1}
-.insCalRing{position:absolute;width:34px;height:34px;transform:rotate(-90deg)}
-.insCalTrack{fill:none;stroke:color-mix(in srgb,var(--c) 22%,#fff);stroke-width:3.4}
-.insCalArc{fill:none;stroke:var(--c);stroke-width:3.4;stroke-linecap:round}
-.insCalNum{font-size:12px;font-weight:850;color:#2a2440;line-height:1}
-.insCalDay.quiet .insCalNum{color:color-mix(in srgb,var(--c) 30%,#8a84a0);font-weight:750}
-.insCalDay.out{opacity:.38}
 .insDayGlyph{width:24px;height:24px;display:block}
-.insCalDay.iced .insDayGlyph{width:22px;height:22px}
 /* one band links the flames and ices of a run, within each week row */
-.insCalDay.run::before{content:"";position:absolute;z-index:0;top:50%;left:0;right:0;height:32px;transform:translateY(-50%);background:color-mix(in srgb,var(--c) 16%,#fff)}
-.insCalDay.runStart::before{left:3px;border-top-left-radius:99px;border-bottom-left-radius:99px}
-.insCalDay.runEnd::before{right:3px;border-top-right-radius:99px;border-bottom-right-radius:99px}
 /* today: a filled disk in the theme colour (its ring still shows the day's progress) */
-.insCalDay.today .insCalNum{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--c);color:#fff}
-.insCalDay.today.flame::after,.insCalDay.today.iced::after{content:"";position:absolute;z-index:1;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c)}
 /* a missed day can take an ice: its ring turns to a dashed ice-blue edge on hover/focus */
-button.insCalDay.canIce:hover .insCalTrack,button.insCalDay.canIce:focus-visible .insCalTrack{stroke:#7DD3FC;stroke-dasharray:3 3}
-button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;border-radius:12px}
-.insCalNote{min-height:16px;margin:8px 2px 0;font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--c) 55%,#4a4560)}
 /* ice */
 /* history table */
 .insTable{display:grid;grid-template-columns:minmax(88px,128px) repeat(var(--cols),minmax(0,1fr));align-items:center;row-gap:4px}
@@ -3220,12 +3189,6 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
   position:relative;z-index:2;display:grid;gap:24px;margin-top:24px;padding-top:22px;border-top:1px solid var(--hair);color:var(--rec-ink)}
 .tileFocusSurface.completed .tileRecord{--rec-ink:#fff;--rec-dim:rgba(255,255,255,.76);--rec-faint:rgba(255,255,255,.24);--rec-on:#fff;--rec-band:rgba(255,255,255,.5);--rec-chip:rgba(255,255,255,.14)}
 .tile[data-tileid] .tileRecord button{min-width:0;min-height:0!important;max-width:none;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;color:inherit!important;filter:none;font-family:inherit}
-.tile[data-tileid] .tileRecord .insNav>button{display:grid;place-items:center;width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;background:var(--rec-faint)!important;color:var(--rec-ink)!important;font-size:15px;font-weight:800;line-height:1}
-.tile[data-tileid] .tileRecord .insNav>button:disabled{opacity:.3}
-.tile[data-tileid] .tileRecord .insSeg{background:var(--rec-faint)}
-.tile[data-tileid] .tileRecord .insSeg button{height:22px!important;padding:0 10px!important;border-radius:99px!important;color:var(--rec-dim)!important;font:800 10.5px/1 'Nunito',sans-serif}
-.tile[data-tileid] .tileRecord .insSeg button.on{background:#fff!important;color:#1f2a33!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
-.tile[data-tileid] .tileRecord button.insCalDay{width:100%!important;height:38px!important;padding:0!important;border-radius:0!important}
 .tileRecord .insColHead{color:var(--rec-dim)}
 .tileRecord .insColHead.today{color:var(--rec-ink)}
 .tileRecord .insGroup{color:var(--rec-dim)}
@@ -3266,6 +3229,44 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
 .trDot.runStart::after{left:50%}
 .trDot.runEnd::after{right:50%}
 .trDot.runStart.runEnd::after{display:none}
+/* The Streak sheet's day row: a flame for a 100% day, the ice on a day an ice kept, a dot for
+   the others; flames and ices of a run are joined. A missed day that can take an ice opens up
+   (blue) while a cube is dragged or the day is pointed at. */
+.insDayLabel{font-weight:850}
+.insDayLabel .insIcon{width:13px;height:13px;flex:none}
+.insDayCell{position:relative;display:grid;place-items:center;height:26px;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+button.insDayCell{cursor:pointer}
+.insDayCell::before{content:"";grid-area:1/1;position:relative;z-index:1;width:9px;height:9px;border-radius:50%;background:var(--rec-faint);transition:background .15s,box-shadow .15s,width .15s,height .15s}
+.insDayCell.flame::before,.insDayCell.ice::before{display:none}
+.insDayCell.pending::before{background:transparent;box-shadow:inset 0 0 0 1.6px #FF6B3D}
+.insDayCell.future::before,.insDayCell.before::before{opacity:.4}
+.insDayCell .insDayGlyph{grid-area:1/1;position:relative;z-index:1;width:100%;max-width:18px;height:18px}
+.insDayCell.joinL::after,.insDayCell.joinR::after{content:"";position:absolute;z-index:0;top:50%;height:7px;margin-top:-3.5px;background:#FFE1D3}
+.insDayCell.joinL::after{left:0;right:50%}
+.insDayCell.joinR.joinL::after{left:0;right:0}
+.insDayCell.joinR:not(.joinL)::after{left:50%;right:0}
+.tileFocusSurface:has(.icePocket.dragging) .insDayCell.open::before,.insDayCell.open:hover::before,.insDayCell.open:focus-visible::before{width:12px;height:12px;background:#E3F5FF;box-shadow:0 0 0 2px #7DD3FC}
+.insDayCell.open.dropOver::before{width:15px;height:15px;background:#BFE8FF;box-shadow:0 0 0 2.5px #38BDF8}
+.insDayCell:focus-visible{outline:none}
+.insDayCell.pop .insDayGlyph{animation:icePop .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes icePop{from{transform:scale(.15) rotate(-30deg)}to{transform:none}}
+/* The ice you hold: a frosted pocket in the Streak sheet's head, one cube per ice, ready to drag */
+.iceRow{flex:0 0 100%;display:flex;margin-top:6px}
+.icePocket{flex:none;display:flex;align-items:center;gap:16px;padding:14px 22px 14px 18px;min-height:76px;box-sizing:border-box;border-radius:24px;background:linear-gradient(160deg,#F4FBFF,#DCF1FD);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 10px rgba(56,189,248,.14),0 12px 26px -18px rgba(14,110,154,.5)}
+.icePile{display:flex;align-items:center;padding-left:10px}
+.iceCube{display:block;flex:none;width:40px;height:40px;margin-left:-10px;border-radius:11px;background:linear-gradient(145deg,#F6FCFF,#ACE2FF 50%,#5DBFF3);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset -5px -7px 12px rgba(30,120,180,.26),0 8px 16px -8px rgba(30,140,200,.7);transform:rotate(var(--r,-8deg))}
+.tile[data-tileid] .icePocket button.iceCube{width:42px!important;height:42px!important;min-width:0;min-height:0!important;margin:0 0 0 -9px;padding:0!important;border:0!important;border-radius:11px!important;background:linear-gradient(145deg,#F6FCFF,#ACE2FF 50%,#5DBFF3)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset -5px -7px 12px rgba(30,120,180,.26),0 8px 16px -8px rgba(30,140,200,.7)!important;transform:translateY(var(--y,0)) rotate(var(--r,-8deg))!important;cursor:grab;touch-action:none;transition:transform .18s,opacity .18s}
+.tile[data-tileid] .icePocket button.iceCube:hover{transform:translateY(calc(var(--y,0px) - 6px)) rotate(var(--r,-8deg))!important}
+.tile[data-tileid] .icePocket button.iceCube:focus-visible{outline:2px solid #38BDF8;outline-offset:3px}
+.tile[data-tileid] .icePocket button.iceCube.lifted{opacity:.3}
+.icePile>.iceCube:first-child,.tile[data-tileid] .icePocket .icePile>button.iceCube:first-child{margin-left:0}
+.iceCube.ghost{background:none;box-shadow:none;border:2px dashed rgba(14,110,154,.3)}
+.iceCount{font:900 30px/1 'Nunito',sans-serif;letter-spacing:-.03em;color:#0E6E9A;font-variant-numeric:tabular-nums}
+.icePocket.empty .iceCount{opacity:.4}
+.icePocket.nope .icePile{animation:iceNope .4s}
+@keyframes iceNope{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.iceFloat{position:fixed;z-index:400;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transform:rotate(-8deg) scale(1.06);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset -5px -7px 12px rgba(30,120,180,.26),0 18px 30px -10px rgba(14,110,154,.6)}
+@media(prefers-reduced-motion:reduce){.insDayCell.pop .insDayGlyph,.icePocket.nope .icePile{animation:none}}
 /* Push-ups in its pop-up: the same pile of plates at the tile's own scale */
 .tileFocusBody .pushRack{width:min(270px,100%);container-type:inline-size}
 /* Streak is the white widget: on Today until the day is perfect, and its pop-up always, so every
@@ -3273,20 +3274,12 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
    head, then the month where ice is placed beside every habit and tile over four weeks. */
 .grid>.tile[data-tileid="stats"]:not(.completed),.tile.tileFocusSurface[data-tileid="stats"]{--glass-surface:linear-gradient(150deg,rgba(255,255,255,.97),rgba(255,255,255,.88));--ink:#1d2631!important;--dim:rgba(29,38,49,.6)!important;--hair:rgba(29,38,49,.1)!important;--glass-depth:29,38,49}
 .tileFocus:has(.tileFocusSurface[data-tileid="stats"]){background:#fff}
-.tileFocusBody .statsCard.big{height:auto;container-type:normal;flex-direction:row;align-items:center;justify-content:flex-start!important;gap:clamp(20px,4vw,44px);padding:2px 52px 0 0!important;cursor:default}
+.tileFocusBody .statsCard.big{height:auto;container-type:normal;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:18px clamp(20px,4vw,44px);padding:2px 52px 0 0!important;cursor:default}
 .tileFocusBody .statsCard.big .statsCore{width:104px;height:120px;flex:none}
 .tileFocusBody .statsCard.big .statsPct{font-size:24px;margin-top:26%!important}
 .statsKpis{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px clamp(20px,4vw,44px)}
 .statsKpi b{display:block;font:900 40px/1 'Nunito',sans-serif;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
 .statsKpi small{display:block;margin-top:6px;font:850 10px/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.srGrid{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:24px 36px;align-items:start}
-.tileRecord .insCalendar{--c:var(--accent)!important}
-.tileRecord .insCalendar .insCardHead h2{color:var(--rec-ink)}
-.tileRecord .insCalWd{color:var(--rec-dim)}
-.tileRecord .insCalNum{color:var(--rec-ink)}
-.tileRecord .insCalNote:empty{display:none}
-.tileRecord .insCalDay.quiet .insCalNum{color:var(--rec-dim);opacity:.7}
-.tileFocusSurface[data-tileid="stats"] .tileRecord{margin-top:12px}
 @media(max-width:639px){
   .tileRecord{gap:22px;margin-top:20px;padding-top:18px}
   .insSustain{flex-direction:column;align-items:stretch}
@@ -3294,11 +3287,13 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
   .tileFocusSurface[data-tileid="habits"] .tileFocusBody{padding-top:44px}
   .trNums{gap:10px 20px}
   .trDots{width:100%;grid-template-columns:repeat(7,minmax(0,1fr))}
-  .srGrid{grid-template-columns:1fr}
   .tileFocusBody .statsCard.big{gap:18px;padding-right:40px!important}
   .tileFocusBody .statsCard.big .statsCore{width:84px;height:97px}
   .tileFocusBody .statsCard.big .statsPct{font-size:20px}
   .statsKpis{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px}
+  .icePocket{width:100%;justify-content:space-between;padding:12px 18px 12px 14px;min-height:66px}
+  .tile[data-tileid] .icePocket button.iceCube{width:36px!important;height:36px!important;margin-left:-8px}
+  .tile[data-tileid] .icePocket .icePile>button.iceCube:nth-child(n+6){display:none}
   .statsKpi b{font-size:30px}
 }
 
@@ -3482,13 +3477,11 @@ button.insCalDay:focus-visible{outline:2px solid var(--c);outline-offset:-2px;bo
 .tile.completed .deList .deTerm,.tile.completed .deList .deTheme,.tile.completed .deList dd.deFr{color:#fff!important}
 .tile.completed .deList .dePoint{color:rgba(255,255,255,.8)!important}
 .tileFocusSurface .deList .deTheme{font-size:22px!important}
-/* Completion circles show only what is done: no white track under the arc (calendar and Insights).
+/* Completion circles show only what is done: no white track under the arc (the Reminders calendar).
    Today's dark ring and the ice target keep theirs. */
 .miniCalTrack,.tile[data-tileid="agenda"] button.miniCalDay.selected .miniCalTrack,.tile.completed[data-tileid="agenda"] .miniCalTrack,.tile.completed[data-tileid="agenda"] button.miniCalDay.selected .miniCalTrack{stroke:transparent}
 .tile[data-tileid="agenda"] .miniCalDay.today .miniCalTrack,.tile.completed[data-tileid="agenda"] .miniCalDay.today .miniCalTrack{stroke:var(--ink)}
 .tile[data-tileid="agenda"] .miniCalDay.target .miniCalTrack{stroke:#38BDF8}
-.insCalTrack{stroke:transparent}
-button.insCalDay.canIce:hover .insCalTrack,button.insCalDay.canIce:focus-visible .insCalTrack{stroke:#7DD3FC}
 /* Brainflex is two squares wide and one high: the gear sits further into its corner, never
    under a piece. */
 .grid>.tile[data-tileid="brainflex"] .brainFlexCard .brainGearArt{bottom:-58px;right:-52px;width:110px;height:110px;opacity:.26}
@@ -6756,6 +6749,8 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const week=Array.from({length:7},(_,i)=>done(addDays(todayKey,i-6)));
     return {id,label:({goals:"Goals",habits:"Habits",pushups:"Push-ups"})[id]||DAILY_TILE_LABELS[id]||STAT_LABELS[id]||id,done,firstDay,current:strictStreak(done),best:bestStreak(done),total,rate:span?Math.round(last30/span*100):0,week,active:activeNow.has(id)};
   };
+  /* the missed day an ice would save first: the latest one in the last four weeks */
+  const latestIceGap=()=>{ if(ice.available<=0) return ""; for(let d=1; d<28; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(canPlaceIce(k,{today:todayKey,firstDay,lit:isPerfectDay(k),iced:dayIces.includes(k)})) return k; } return ""; };
   const overallStats=()=>{
     let sum=0,n=0; for(let d=0; d<30; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; const c=dayCompletion(k); if(c!=null){ sum+=c; n++; } }
     return { current:strictStreak(streakDay), best:bestStreak(streakDay), perfect:ice.perfect, rate:n?Math.round(sum/n*100):0 };
@@ -6775,10 +6770,10 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     ...Object.fromEntries(ritualScoreIds.map(id=>[id,record(id)])),
     goals:record("goals",[[goalsHit7,"done · 7 days"]]),
     recall:record("recall",[[learned7,"learned · 7 days"],[recallList.length,"cards"]]),
-    habits:()=><><TileRecord s={tileStats("habits")}/>{habits.length>0&&<HistoryTable rows={habitHistoryRows(habits,habitLog,freezes).map(r=>({...r,group:null}))} initialRange={28}/>}</>,
+    habits:()=><><TileRecord s={tileStats("habits")}/>{habits.length>0&&<HistoryTable rows={habitHistoryRows(habits,habitLog,freezes).map(r=>({...r,group:null}))}/>}</>,
     pushups:()=><><TileRecord s={tileStats("pushups")}/><section className="insPush"><div className="trChartHead"><span><b>{pushTotal14}</b> in 14 days</span><span><b>~{pushAvg14}</b> a day</span></div><PushBars values={push14}/><div className="wrevAxis"><span>2w ago</span><span>1w</span><span>today</span></div></section></>,
     sustain:()=>{ const sus=sustainSummary(); return <><TileRecord s={tileStats("sustain")}/>{sus&&<SustainRecord s={sus}/>}</>; },
-    stats:()=><StreakRecord ice={ice} dayCompletion={dayCompletion} firstDay={firstDay} isPerfectDay={isPerfectDay} dayIces={dayIces} onToggleIce={toggleDayIce} rows={historyRows()}/>,
+    stats:()=><StreakRecord rows={historyRows()} streak={{firstDay,isPerfectDay,dayIces,iceAvailable:ice.available,onToggleIce:toggleDayIce}}/>,
   };
   const planDl=k=>{ if(k===todayKey) return "Today"; const [y,m,d]=String(k).split("-").map(Number); return y&&m&&d ? WEEKDAY_NAMES[new Date(y,m-1,d).getDay()] : ""; };
   const sz=id=>curatedTileSize(id,cols);
@@ -6905,7 +6900,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     history: T("history","History",!!rToday.history,null,<>
       <HistoryCard h={view.history} busy={genBusy} onGenerate={()=>regenerateOne("history")}/>
       <RetryNote tileKey="history"/></>, ()=>{ if(rToday.history) unlearnHistory(view.history); else learnHistory(view.history); }),
-    stats: T("stats","Streak",pctLit>=100,null,<StatsCard pct={pctLit} {...statsSummary} more={()=>({...overallStats(),ice})}/>),
+    stats: T("stats","Streak",pctLit>=100,null,<StatsCard pct={pctLit} {...statsSummary} more={()=>({...overallStats(),ice,iceGap:latestIceGap(),onPlaceIce:toggleDayIce})}/>),
     matrix: T("matrix","Priorities",false,null,
       <MatrixCard notes={matrixNotes} onChange={saveMatrix} />,()=>{}),
     brain: T("brain","Memory",false,null,
@@ -7503,6 +7498,7 @@ function StatsCard({pct,current,best,perfect,span,more}){
       <span className="statsItem"><b>{best}</b><small>best</small></span>
       <span className="statsItem"><b>{perfect}<i>/{span||30}</i></b><small>perfect</small></span>
     </div>}
+    {m&&<IcePocket ice={m.ice} gap={m.iceGap} onPlace={m.onPlaceIce}/>}
   </div>;
 }
 /* Watch: not a round clock face but a rectangular watch seen from above, kept minimal: a soft
@@ -8456,85 +8452,75 @@ const streakFrom=(done,today,step)=>{ let n=0; for(let d=done(today)?0:1; d<400;
 /* Flame for a 100% day, ice for a day kept by an ice: two-tone glyphs, no emoji. */
 const DayFlame=()=><svg className="insDayGlyph insDayFlame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c3.3 3.9 5.6 6.7 5.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2 .9-3.4 2-4.6.2 1.5 1.3 2.3 1.3 2.3 0-2.8 1.1-5.2 2.3-8.1Z" fill="#FF6B3D"/><path d="M12 20.4a3 3 0 0 1-3-3c0-1.5.9-2.4 1.8-3.3.2.9.8 1.5 1.4 1.7-.1-1.4.4-2.6 1.2-3.6 1 1.3 1.6 2.6 1.6 4.2a3 3 0 0 1-3 4Z" fill="#FFC44D"/></svg>;
 const DayIce=()=><svg className="insDayGlyph insDayIce" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4" fill="#BFE8FF" stroke="#38BDF8" strokeWidth="1.6"/><path d="M8.2 9.6 11 7.8M8.4 13.2l5.4-3.8" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/></svg>;
-/* The month as a streak calendar: each day's ring fills with its completion and a 100% day
-   becomes a flame. A missed past day takes an ice from the earned pool (tap again to take
-   it back); the flames and ices of a run are linked by one band and count as one streak.
-   Today is a filled disk in the theme colour, never an underline. */
-function CompletionCalendar({dayCompletion,firstDay,isPerfectDay,dayIces,iceAvailable,iceEarned,iceUsed,onToggleIce}){
-  const [offset,setOffset]=useState(0);
-  const [note,setNote]=useState("");
-  const [ty,tm]=todayKey.split("-").map(Number);
-  const first=new Date(ty,tm-1+offset,1);
-  const monthLabel=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric"}).format(first);
-  const start=mondayOf(dateKey(first));
-  const weeks=Math.ceil((((first.getDay()+6)%7)+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7);
-  const days=Array.from({length:weeks*7},(_,i)=>addDays(start,i));
-  const inMonth=k=>Number(k.split("-")[1])===first.getMonth()+1;
-  const tracked=k=>k>=firstDay&&k<=todayKey;
-  const lit=k=>tracked(k)&&isPerfectDay(k);
-  const iced=k=>!lit(k)&&(dayIces||[]).includes(k);
-  const runs=calendarRuns(days,k=>lit(k)||iced(k));
-  const eligible=k=>canPlaceIce(k,{today:todayKey,firstDay,lit:lit(k),iced:iced(k)});
-  const tap=k=>{
-    if(iced(k)){ onToggleIce(k); setNote("Ice taken back."); return; }
-    if(iceAvailable<=0) return;
-    onToggleIce(k); setNote("Ice placed: the streak holds through that day.");
-  };
-  const R=14.5, C=2*Math.PI*R;
-  return <section className="insCard insCalendar" style={{"--c":"#8B5CF6"}}>
-    <header className="insCardHead"><h2>{monthLabel}</h2>
-      <div className="insNav">
-        <span className="insCalIceCount" title={iceAvailable+" ice to place"+(iceEarned!=null?` · ${iceEarned} earned · ${iceUsed} used`:"")} aria-label={iceAvailable+" ice to place"}><DayIce/>{iceAvailable}</span>
-        <button type="button" aria-label="Previous month" onClick={()=>{setOffset(o=>o-1);setNote("");}}>‹</button>
-        <button type="button" aria-label="Next month" disabled={offset>=0} onClick={()=>{setOffset(o=>Math.min(0,o+1));setNote("");}}>›</button>
-      </div>
-    </header>
-    <div className="insCalGrid">
-      {WEEKDAY_LETTERS.map((d,i)=><span key={"h"+i} className="insCalWd">{d}</span>)}
-      {days.map((k,i)=>{
-        const p=tracked(k)?dayCompletion(k):null, f=lit(k), ic=iced(k), run=runs[i], can=eligible(k);
-        const state=f?"100%, a flame":ic?"kept by an ice":p==null?"":Math.round(p*100)+"%";
-        const label=shortDate(k)+(state?" · "+state:"")+(can&&iceAvailable>0?" · tap to place an ice":"")+(ic?" · tap to take the ice back":"");
-        const cls="insCalDay"+(inMonth(k)?"":" out")+(k===todayKey?" today":"")+(f?" flame":"")+(ic?" iced":"")+(run.on?" run":"")+(run.start?" runStart":"")+(run.end?" runEnd":"")+(can&&iceAvailable>0?" canIce":"")+(p==null&&!f&&!ic?" quiet":"");
-        const inner=<>
-          {!f&&!ic&&p!=null&&<svg className="insCalRing" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r={R} className="insCalTrack"/>{p>0&&<circle cx="18" cy="18" r={R} className="insCalArc" style={{strokeDasharray:`${C*p} ${C}`}}/>}</svg>}
-          {f?<DayFlame/>:ic?<DayIce/>:<span className="insCalNum">{Number(k.split("-")[2])}</span>}
-        </>;
-        return ((can&&iceAvailable>0)||ic)
-          ? <button type="button" key={k} className={cls} title={label} aria-label={label} onClick={()=>tap(k)}>{inner}</button>
-          : <div key={k} className={cls} title={label} role="img" aria-label={label}>{inner}</div>;
-      })}
-    </div>
-    <p className="insCalNote" role="status">{note||""}</p>
-  </section>;
-}
-
-function HistoryTable({rows,initialRange=7}){
-  const [range,setRange]=useState(initialRange);
-  const [weeks,setWeeks]=useState(0);
-  const end=range===7?addDays(mondayOf(todayKey),6+7*weeks):addDays(todayKey,28*weeks);
-  const days=Array.from({length:range},(_,i)=>addDays(end,i-range+1));
-  const title=`${shortDate(days[0])} – ${shortDate(days[days.length-1])}`;
+/* The last four weeks, one row per habit or tile, each in its colour (runs joined, ice days
+   shown). In the Streak sheet a first row carries the day itself: a flame for a 100% day, the
+   ice on a day an ice kept, and the missed days where an ice can go. A cube from the pocket
+   dropped on a missed day (or the day tapped while ice is held) covers it; tapping an iced
+   day gives the cube back. */
+const ICE_DAY_ATTR="data-ice-day";
+function HistoryTable({rows,streak}){
+  const days=Array.from({length:28},(_,i)=>addDays(todayKey,i-27));
+  const prevIces=useRef(null), ices=streak?streak.dayIces||[]:[];
+  const fresh=prevIces.current?ices.filter(k=>!prevIces.current.includes(k)):[];
+  useEffect(()=>{ prevIces.current=ices; });
+  const dayState=k=>{ if(!streak) return ""; if(k>todayKey) return "future"; if(k<streak.firstDay) return "before";
+    if(streak.isPerfectDay(k)) return "flame"; if(ices.includes(k)) return "ice"; return k===todayKey?"pending":"missed"; };
+  const canIce=k=>!!streak&&streak.iceAvailable>0&&canPlaceIce(k,{today:todayKey,firstDay:streak.firstDay,lit:streak.isPerfectDay(k),iced:ices.includes(k)});
+  const kept=k=>{ const st=dayState(k); return st==="flame"||st==="ice"; };
   return <section className="insCard insHistory">
-    <header className="insCardHead"><h2>{title}</h2>
-      <div className="insNav"><div className="insSeg"><button type="button" className={range===7?"on":""} onClick={()=>{setRange(7);setWeeks(0);}}>Week</button><button type="button" className={range===28?"on":""} onClick={()=>{setRange(28);setWeeks(0);}}>4 weeks</button></div>
-        <button type="button" aria-label="Earlier" onClick={()=>setWeeks(w=>w-1)}>‹</button><button type="button" aria-label="Later" disabled={weeks>=0} onClick={()=>setWeeks(w=>Math.min(0,w+1))}>›</button></div>
-    </header>
-    <div className={"insTable"+(range===28?" dense":"")} style={{"--cols":range}}>
-      <span/>{days.map(k=><span key={k} className={"insColHead"+(k===todayKey?" today":"")}>{range===7?WEEKDAY_LETTERS[weekdayIndex(k)]:(weekdayIndex(k)===0||k===todayKey?Number(k.split("-")[2]):"")}</span>)}
+    <div className="insTable dense" style={{"--cols":28}}>
+      <span/>{days.map(k=><span key={k} className={"insColHead"+(k===todayKey?" today":"")}>{weekdayIndex(k)===0||k===todayKey?Number(k.split("-")[2]):""}</span>)}
+      {streak&&<>
+        <div className="insRowLabel insDayLabel"><InsIcon name="flame" color="#FF6B3D"/><span className="insRowName">Streak</span></div>
+        {days.map((k,i)=>{ const st=dayState(k), can=canIce(k), on=st==="flame"||st==="ice";
+          const joinL=on&&i>0&&kept(days[i-1]), joinR=on&&i<days.length-1&&kept(days[i+1]);
+          const label=shortDate(k)+(st==="flame"?" · 100%":st==="ice"?" · kept by an ice, tap to take it back":can?" · missed, tap to place an ice":st==="missed"?" · missed":"");
+          const cls="insDayCell "+st+(can?" open":"")+(joinL?" joinL":"")+(joinR?" joinR":"")+(fresh.includes(k)?" pop":"");
+          const glyph=st==="flame"?<DayFlame/>:st==="ice"?<DayIce/>:null;
+          return (st==="ice"||can)
+            ? <button type="button" key={k} className={cls} {...(can?{[ICE_DAY_ATTR]:k}:{})} title={label} aria-label={label} onClick={()=>streak.onToggleIce(k)}>{glyph}</button>
+            : <span key={k} className={cls} title={label}>{glyph}</span>; })}
+      </>}
       {rows.map(r=><React.Fragment key={r.key}>
         {r.group&&<div className="insGroup">{r.group}</div>}
         <div className="insRowLabel" title={r.label}>{r.icon&&<span className="insRowIcon">{r.icon}</span>}<span className="insRowName">{r.label}</span></div>
         {days.map((k,i)=>{ const st=k>todayKey?"future":r.done(k)?"done":r.frozen&&r.frozen(k)?"frozen":k===todayKey?"pending":"missed";
           const linked=d=>d&&d<=todayKey&&(r.done(d)||(r.frozen&&r.frozen(d)));
           const joinL=(st==="done"||st==="frozen")&&i>0&&linked(days[i-1]), joinR=(st==="done"||st==="frozen")&&i<days.length-1&&linked(days[i+1]);
-          return <span key={k} className={"insCell "+st+(joinL?" joinL":"")+(joinR?" joinR":"")} style={{"--c":r.color}} title={`${r.label} · ${shortDate(k)}: ${st==="done"?"done":st==="frozen"?"covered with ice":st==="pending"?"not yet":st==="future"?"":"missed"}`}>
-            {range===7&&st==="done"&&<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.3 2.2 4.7-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-            {range===7&&st==="frozen"&&<i aria-hidden="true">❄</i>}
-          </span>; })}
+          return <span key={k} className={"insCell "+st+(joinL?" joinL":"")+(joinR?" joinR":"")} style={{"--c":r.color}} title={`${r.label} · ${shortDate(k)}: ${st==="done"?"done":st==="frozen"?"covered with ice":st==="pending"?"not yet":st==="future"?"":"missed"}`}/>; })}
       </React.Fragment>)}
     </div>
   </section>;
+}
+
+/* The ice you hold, in its own frosted pocket at the head of the Streak sheet: one cube per ice
+   (a few at most, then the number). Tap a cube and it covers the latest missed day; drag one
+   onto any missed day in the four weeks. An empty pocket keeps the place of the cubes. */
+function IcePocket({ice,gap,onPlace}){
+  const [drag,setDrag]=useState(null),[nope,setNope]=useState(false);
+  const start=useRef(null);
+  useEffect(()=>{ if(!nope) return; const t=setTimeout(()=>setNope(false),450); return ()=>clearTimeout(t); },[nope]);
+  const n=Math.max(0,ice.available|0), shown=Math.min(n,8);
+  const targetAt=(x,y)=>{ const el=document.elementFromPoint(x,y); const day=el&&el.closest(`[${ICE_DAY_ATTR}]`); return day?day.getAttribute(ICE_DAY_ATTR):""; };
+  const down=(e,i)=>{ if(e.button>0) return; start.current={x:e.clientX,y:e.clientY,moved:false,i}; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move=e=>{ const s0=start.current; if(!s0) return; if(!s0.moved&&Math.hypot(e.clientX-s0.x,e.clientY-s0.y)<6) return;
+    s0.moved=true; setDrag({x:e.clientX,y:e.clientY,i:s0.i,over:targetAt(e.clientX,e.clientY)}); };
+  const up=e=>{ const s0=start.current; start.current=null; if(!s0) return;
+    if(s0.moved){ const day=targetAt(e.clientX,e.clientY); setDrag(null); if(day) onPlace(day); else setNope(true); return; }
+    if(gap) onPlace(gap); else setNope(true); };
+  const cancel=()=>{ start.current=null; setDrag(null); };
+  useEffect(()=>{ document.querySelectorAll(`[${ICE_DAY_ATTR}]`).forEach(el=>el.classList.toggle("dropOver",!!drag&&el.getAttribute(ICE_DAY_ATTR)===drag.over)); },[drag]);
+  const tilt=i=>[-9,6,-3,10,-6,3,-11,7][i%8], lift=i=>[0,-5,3,-2,4,-4,2,-1][i%8];
+  return <div className="iceRow"><div className={"icePocket"+(n?"":" empty")+(drag?" dragging":"")+(nope?" nope":"")} title={`${ice.perfect} earned · ${ice.used} used`}>
+    <div className="icePile">
+      {n===0&&<span className="iceCube ghost" aria-hidden="true"/>}
+      {Array.from({length:shown},(_,i)=><button type="button" key={i} className={"iceCube"+(drag&&drag.i===i?" lifted":"")} style={{"--r":tilt(i)+"deg","--y":lift(i)+"px"}}
+        aria-label={gap?`Use an ice on ${shortDate(gap)}`:"An ice, no missed day to cover"} onPointerDown={e=>down(e,i)} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+        onKeyDown={e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(gap) onPlace(gap); else setNope(true); } }} onClick={e=>e.preventDefault()}/>)}
+    </div>
+    <b className="iceCount">{n}</b>
+    {drag&&ReactDOM.createPortal(<span className="iceCube iceFloat" style={{left:drag.x,top:drag.y}} aria-hidden="true"/>,document.body)}
+  </div></div>;
 }
 
 /* One row per habit for a history table: its colour, its done days and the days an ice covered. */
@@ -8569,13 +8555,10 @@ function SustainRecord({s}){
     <div className="insSustainGrid" aria-label="Days in a row each item stayed out of the tray">{s.items.map(x=><div key={x.id} className={"insSustainItem"+(x.n?"":" zero")} title={x.label+": "+x.n+" days in a row"}><span aria-hidden="true">{x.emoji}</span><b>{x.n}d</b></div>)}</div>
   </section>;
 }
-/* Under the Streak tile's head in its pop-up, on the same white sheet: the month where an ice is
-   placed on a missed day (or taken back), and every habit and tile over four weeks. */
-function StreakRecord({ice,dayCompletion,firstDay,isPerfectDay,dayIces,onToggleIce,rows}){
-  return <div className="srGrid">
-    <CompletionCalendar dayCompletion={dayCompletion} firstDay={firstDay} isPerfectDay={isPerfectDay} dayIces={dayIces} iceAvailable={ice.available} iceEarned={ice.perfect} iceUsed={ice.used} onToggleIce={onToggleIce}/>
-    <HistoryTable rows={rows} initialRange={28}/>
-  </div>;
+/* Under the Streak tile's head in its pop-up, on the same white sheet: the last four weeks, the
+   day itself first (where ice goes), then every habit and tile in its colour. */
+function StreakRecord({rows,streak}){
+  return <HistoryTable rows={rows} streak={streak}/>;
 }
 
 /* QUICK_REMINDER_START */
