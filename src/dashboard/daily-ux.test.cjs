@@ -16,12 +16,12 @@ function harness(online = true) {
   const context = vm.createContext({navigator: {onLine: online}});
   vm.runInContext(
     extractContract('DAILY_CONTENT_CONTRACT') + '\n' + extractContract('DAILY_UX_CONTRACT') +
-    '\nthis.contract = {dailyIssueInfo, dailyRefreshPlan, dailyRequestFailure, readDailyResponse};',
+    '\nthis.contract = {dailyIssueInfo, groupDailyIssues, dailyRefreshPlan, dailyRequestFailure, readDailyResponse};',
     context
   );
   return context.contract;
 }
-const {dailyIssueInfo, dailyRefreshPlan, dailyRequestFailure, readDailyResponse} = harness();
+const {dailyIssueInfo, groupDailyIssues, dailyRefreshPlan, dailyRequestFailure, readDailyResponse} = harness();
 const plain = value => JSON.parse(JSON.stringify(value));
 const word = {term_en: 'Lucid', def_en: 'Clear and easy to understand.', term_fr: 'Clair', quiz: {options: ['Clear', 'Cloudy'], answer: 0}};
 const music = {title: 'A recording', artist: 'An ensemble', why: 'A specific reason.'};
@@ -34,17 +34,16 @@ test('shared service keys and personal Study keys lead to different recovery act
     assert.match(shared.detail, /shared|service/i);
     assert.match(shared.detail, /Cloudflare/);
     assert.equal(study.actionType, 'key');
-    assert.match(study.action, /API key/);
+    assert.match(study.action, /key/);
     assert.doesNotMatch(study.detail, /Cloudflare/);
   }
-  assert.match(dailyIssueInfo('word', 'missing_key').detail, /personal key won’t fix/);
   assert.equal(dailyIssueInfo('academic', 'personal_key').actionType, 'key');
 });
 
 test('a disabled tile offers enabling it rather than a retry that cannot work', () => {
   const issue = dailyIssueInfo('word', 'disabled');
   assert.equal(issue.actionType, 'enable');
-  assert.match(issue.action, /enable.*load/i);
+  assert.match(issue.action, /turn on/i);
   assert.match(issue.detail, /Settings/);
 });
 
@@ -55,7 +54,7 @@ test('expired sign-in and unreachable account storage have distinct recovery act
   assert.match(expired.detail, /saved content remains/i);
   const disconnected = dailyIssueInfo('account', 'sync_pending');
   assert.equal(disconnected.actionType, 'retry');
-  assert.match(disconnected.action, /connection/i);
+  assert.match(disconnected.action, /reconnect/i);
   assert.match(disconnected.detail, /saved day/i);
 });
 
@@ -80,6 +79,25 @@ test('transient load problems stay actionable and incomplete content is never de
   assert.match(dailyIssueInfo('word', 'invalid_content').detail, /not shown or marked as loaded/i);
   assert.match(dailyIssueInfo('word', 'timeout').detail, /saved result first/i);
   assert.match(dailyIssueInfo('weather', 'missing').detail, /no API key/i);
+});
+
+test('every problem reads in a glance: a short title, one short line, one short action', () => {
+  const states = ['disabled', 'personal_key', 'missing_key', 'invalid_key', 'missing_course', 'server_unconfigured', 'service_update', 'browser_lock_unavailable', 'signin_required', 'sync_pending', 'offline', 'timeout', 'rate_limit', 'server_outdated', 'invalid_content', 'bad_response', 'server_storage_error', 'storage_error', 'feed_unavailable', 'processing', 'interrupted', 'service_error', 'error', 'missing'];
+  for (const key of ['word', 'academic', 'weather'])
+    for (const state of states) {
+      const issue = dailyIssueInfo(key, state);
+      assert.ok(issue.title.length <= 26, `${key}/${state} title: ${issue.title}`);
+      assert.ok(issue.detail.length <= 70, `${key}/${state} detail: ${issue.detail}`);
+      if (issue.action) assert.ok(issue.action.length <= 12, `${key}/${state} action: ${issue.action}`);
+    }
+  assert.equal(dailyIssueInfo('word', 'service_error', 'x'.repeat(120)).detail, 'The service returned an error.');
+});
+
+test('tiles that share a problem are grouped and told once', () => {
+  const groups = groupDailyIssues([dailyIssueInfo('word', 'sync_pending'), dailyIssueInfo('music', 'sync_pending'), dailyIssueInfo('academic', 'personal_key'), dailyIssueInfo('word', 'sync_pending')]);
+  assert.equal(groups.length, 2);
+  assert.equal(JSON.stringify(groups[0].keys), JSON.stringify(['word', 'music']));
+  assert.equal(JSON.stringify(groups[1].keys), JSON.stringify(['academic']));
 });
 
 test('refresh initially offers loading all requested daily tiles', () => {
@@ -300,7 +318,7 @@ test('a rejected Philosophy key opens personal-key recovery instead of shared-se
   assert.equal(issue.key, 'philo');
   assert.equal(issue.state, 'invalid_key');
   assert.equal(issue.actionType, 'key');
-  assert.match(issue.action, /Update API key/);
+  assert.match(issue.action, /Update key/);
   assert.doesNotMatch(issue.detail, /Cloudflare|shared service/);
   assert.deepEqual(chat.saved[0].messages, [{role: 'user', text: 'A saved question'}]);
 });
