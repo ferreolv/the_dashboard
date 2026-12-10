@@ -1372,8 +1372,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile[data-tileid="world"][data-rows="1"] .content>div>div:first-child .muted{
     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2
   }
-  .tile[data-tileid="weekly"][data-rows="1"] .wrev>*:not(:first-child){display:none}
-  .tile[data-tileid="weekly"][data-rows="1"] .wrevSection{min-height:0;height:100%;padding:5px 7px}
   .tile[data-tileid="people"][data-rows="1"] .content>div>.addinput,
   .tile[data-tileid="people"][data-rows="1"] .peopleTree{display:none}
   .tile[data-tileid="people"][data-rows="1"] .peopleAddRow{height:100%;align-content:center}
@@ -1406,8 +1404,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   
   /* Stats keeps a neutral shell. Habits carry their own colour only in the
      compact completion history, so a quick scan never blends them together. */
-  .tile[data-tileid="weekly"] .wrev{gap:10px}
-  .tile[data-tileid="weekly"] .wrevSection{border-color:rgba(80,87,100,.16)!important;background:rgba(255,255,255,.46)!important}
   .habitStatsSection{padding:10px 11px!important}
   .habitHistoryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
   .habitHistoryCard{min-width:0;padding:8px 9px;border:1px solid color-mix(in srgb,var(--habit-color) 30%,#fff);border-radius:12px;background:color-mix(in srgb,var(--habit-color) 5%,rgba(255,255,255,.72))}
@@ -1693,12 +1689,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile[data-tileid="habits"] .hsq.plus{aspect-ratio:1/1!important}
   /* Stats tile: a compact push-up trend as a line-with-dots (scatter) chart.
      Takes less vertical room than the old bars and reads the trend at a glance. */
-  .tile[data-tileid="weekly"] .chartSec{min-height:0}
-  .tile[data-tileid="weekly"] .pushLine{min-height:46px;max-height:88px}
-  .tile.completed[data-tileid="weekly"] .pushLinePath{stroke:#fff!important;opacity:.9}
-  .tile.completed[data-tileid="weekly"] .pushDot{background:#fff!important;box-shadow:none!important}
-  .tile.completed[data-tileid="weekly"] .pushDot.today{background:var(--accent)!important;border-color:#fff!important}
-  .tile.completed[data-tileid="weekly"] .pushDotVal{color:#fff!important}
 
   /* ============================================================
      Design boost — pushups (1×1), goals, weather, stats.
@@ -1760,18 +1750,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile.completed[data-tileid="weather"] .weatherNow,.tile.completed[data-tileid="weather"] .wtomorrow{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important}
 
   /* --- Stats: richer achievement cards with a clear number hierarchy. --- */
-  .tile[data-tileid="weekly"] .wrevAch{gap:9px}
-  .tile[data-tileid="weekly"] .achCard{padding:12px 10px;border-radius:15px!important;background:linear-gradient(155deg,rgba(255,255,255,.55),color-mix(in srgb,var(--accent) 8%,rgba(255,255,255,.28)))!important;border:1px solid color-mix(in srgb,var(--accent) 18%,#fff)!important;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 8%,transparent)}
-  .tile[data-tileid="weekly"] .achN{font-size:26px!important;letter-spacing:-.03em;color:var(--accentDark)}
-  .tile[data-tileid="weekly"] .achL{opacity:.7}
-  .tile[data-tileid="weekly"] .achCard.achGold{background:linear-gradient(150deg,#FDE9A7,#F5A623)!important;border-color:#efb54a!important}
-  .tile[data-tileid="weekly"] .achCard.achGold .achN{color:#5a3a05}
-  .tile[data-tileid="weekly"] .wrevTitle{font-weight:850;letter-spacing:.01em}
-  .tile[data-tileid="weekly"] .pushChartLegend b{color:var(--accentDark);font-weight:900}
-  .tile.completed[data-tileid="weekly"] .achCard{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.26)!important;box-shadow:none!important}
-  .tile.completed[data-tileid="weekly"] .achN,.tile.completed[data-tileid="weekly"] .pushChartLegend b{color:#fff!important}
-  .tile.completed[data-tileid="weekly"] .achCard.achGold{background:linear-gradient(150deg,#FDE9A7,#F5A623)!important}
-  .tile.completed[data-tileid="weekly"] .achCard.achGold .achN{color:#5a3a05!important}
   /* Separate habit actions preserve the circular toggle and keyboard access. */
   .tile[data-tileid="habits"] .habitControl{position:relative;display:grid;min-width:0;aspect-ratio:1/1}
   .tile[data-tileid="habits"] .habitControl>.hsq{width:100%!important;height:100%!important}
@@ -1989,10 +1967,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile.completed[data-tileid="goals"] .goalDayHead :is(.lbl,.muted),.tile.completed[data-tileid="goals"] .goalDay:first-child .goalDayHead .lbl,.tile.completed[data-tileid="goals"] .goalAddGhost{color:var(--ink)!important;background:transparent!important}
   .tile.completed[data-tileid="goals"] .goalDay{border-bottom-color:var(--hair)!important}
   .tile.completed[data-tileid="weather"] .weatherReading .wbig{color:var(--ink)!important}
-  .tile.completed[data-tileid="weekly"] :is(.achN,.pushChartLegend b,.pushDotVal),.tile.completed[data-tileid="weekly"] .achCard.achGold .achN{color:var(--ink)!important}
-  .tile.completed[data-tileid="weekly"] .pushLinePath{stroke:var(--ink)!important}
-  .tile.completed[data-tileid="weekly"] .pushDot{background:var(--ink)!important}
-  .tile.completed[data-tileid="weekly"] .pushDot.today{background:var(--accent)!important;border-color:var(--ink)!important}
   .tile.completed[data-tileid="timer"] :is(.timerDialTime,.timerSub){color:var(--ink)!important}
   .tile.completed[data-tileid="timer"] .timerRingBg{stroke:var(--hair)!important}
   .tile.completed[data-tileid="timer"] .timerRingFg{stroke:var(--ink)!important;filter:none!important}
@@ -2006,7 +1980,7 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
 .dailySafety strong{font-weight:800;margin-right:10px}.dailySafety span:not(.dailySafetyIcon){opacity:.85}
 .tilehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dailySaved{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.02em;opacity:.7;white-space:nowrap}
 .dailyLoadState{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:65px;height:100%;padding:3px 0;color:var(--ink);font-size:12px;line-height:1.45}
-.dailyLoadCopy strong{display:block;font-size:14px;font-weight:800;line-height:1.3}.dailyLoadCopy p{margin:5px 0 0;opacity:.83;max-width:46ch}.dailyLoadState .pill{font-size:11px;padding:7px 13px;min-height:32px;white-space:normal;text-align:left}.dailyLoadCopy .genSpin{display:inline-block;width:13px;height:13px;margin-bottom:7px}
+.dailyLoadCopy strong{display:block;font-size:14px;font-weight:800;line-height:1.3}.dailyLoadState.shared{align-items:center;text-align:center;opacity:.62}.dailyLoadState.shared .dailyLoadCopy strong{font-size:12.5px;font-weight:750}.dailyLoadState .pill{font-size:11px;padding:7px 13px;min-height:32px;white-space:normal;text-align:left}.dailyLoadCopy .genSpin{display:inline-block;width:13px;height:13px;margin-bottom:7px}
 .dailyDependency{font-size:11px;line-height:1.5;opacity:.85;margin:4px 0 9px}
 .grid>.tile[data-tileid="brain"] .dailyDependency{font-size:10px;line-height:1.35;margin:0 0 6px}
 .grid>.tile[data-tileid="brain"] .muted{display:none}.dailyDependency .link{margin-left:5px}
@@ -2099,7 +2073,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
    itself, which the body's clip and mask cannot touch. */
 .grid>.curatedTile>.tbody{overflow:hidden!important}
 .grid>.tile[data-tileid="word"] .dictSense>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.grid>.tile[data-tileid="weekly"] .achCard:nth-of-type(n+4){display:none}
 .grid>.tile[data-tileid] .tileMount>.content{flex:none!important}
 .curatedTile[data-tileid="shopping"] .shopChip{display:flex!important;align-items:center;gap:8px;min-height:44px!important;width:100%!important;border-radius:12px!important;font-size:16px!important}
 .curatedTile[data-tileid="shopping"] .shopChip>span:nth-child(2){display:block!important;flex:1;min-width:0;white-space:normal!important;overflow-wrap:anywhere}.curatedTile[data-tileid="shopping"] .shopChip>.del{display:none!important}
@@ -2112,7 +2085,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
 /* Local horizontal clearances so nothing sits under the corner expand (no vertical shifts). */
 .grid>.curatedTile[data-expandable][data-tileid="agenda"] button.miniCalToday{margin-right:44px!important}
 .grid>.curatedTile[data-expandable][data-tileid="people"] .addrow .addbtn{margin-right:42px}
-.grid>.curatedTile[data-expandable][data-tileid="weekly"] .wrevTitle{padding-right:48px}
 .grid>.curatedTile[data-expandable][data-tileid="goals"] .goalDay:first-child{padding-right:34px}
 .tileFootMinimal{min-height:0!important;margin:0!important}
 .curatedTile .timerDial[role="button"]{cursor:pointer}.curatedTile .timerDial[role="button"]:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:18px}
@@ -2621,6 +2593,12 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 @media(prefers-reduced-motion:reduce){.brainFlexCard .brainGearArt{animation:none}}
 .tile.completed .brainFlexCard .brainGearArt{color:#fff;opacity:.4}
 /* --- Daily content meter: one dot per daily tile, filled once its content is in --- */
+/* one banner when several tiles share a problem: what is wrong, how many tiles, one action */
+.dayIssue{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:-10px 0 20px;padding:6px 6px 6px 12px;border-radius:99px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px -8px rgba(30,40,60,.25);font-size:13px;color:#26333d;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.dayIssueDot{flex:none;width:8px;height:8px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.dayIssue b{font-weight:850;white-space:nowrap}.dayIssueTiles{opacity:.6;white-space:nowrap}
+.dayIssue button{flex:none;min-height:32px;padding:0 14px;border:0;border-radius:99px;background:#26333d;color:#fff;font:800 12px/1 'Nunito',sans-serif;cursor:pointer}
+.dayIssue button:disabled{opacity:.5;cursor:default}
 .dailyMeter{display:inline-flex;align-items:center;gap:10px;margin:-10px 0 20px;padding:6px 12px 6px 10px;border-radius:99px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px -8px rgba(30,40,60,.25);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);cursor:default}
 .dailyMeterDots{display:inline-flex;gap:5px}
 .dailyMeterDot{width:8px;height:8px;border-radius:50%;background:transparent;border:1.5px solid rgba(40,52,64,.35);transition:background .3s,border-color .3s}
@@ -3785,6 +3763,82 @@ button.insDayCell{cursor:pointer}
 .tile.completed[data-tileid] .countryShape path{fill:#fff;stroke:#fff}
 .tile.completed[data-tileid] :is(.countryName,.countryLine){color:#fff}
 .tile.completed[data-tileid] .countryRegion{color:rgba(255,255,255,.8)}
+/* ================= Settings =================
+   A plain settings app: a menu of sections (a sidebar on a wide screen; on a phone a list that
+   opens one section at a time, with a way back), and in each section grouped rows on white:
+   the label on the left, its control on the right. Every change saves as it is made. */
+.setPage{display:grid;grid-template-columns:228px minmax(0,660px);gap:48px;align-items:start;max-width:960px;margin:6px auto 90px;padding:0 4px;color:#1f2a33;font-family:'Nunito',system-ui,sans-serif}
+.setNav{position:sticky;top:24px}
+.setTitle{margin:0 0 18px 8px;font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.setNavList{display:flex;flex-direction:column;gap:2px}
+.setNavItem{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:6px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:750 15px/1.2 'Nunito',sans-serif;text-align:left;cursor:pointer;transition:background .15s}
+.setNavItem:hover{background:rgba(255,255,255,.5)}
+.setNavItem.on{background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(20,30,40,.06),0 8px 20px -14px rgba(20,30,40,.35)}
+.setNavItem:focus-visible{outline:2px solid #5B6CF0;outline-offset:2px}
+.setNavLabel{flex:1;min-width:0}
+.setNavItem>svg{display:none;width:16px;height:16px;opacity:.32;flex:none}
+.setNavIcon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.setNavIcon svg{width:17px;height:17px}
+.setPane{min-width:0;animation:setIn .18s ease both}
+@keyframes setIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.setBack{display:none}
+.setPaneTitle{margin:4px 0 20px 6px;font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.setGroup{margin:0 0 26px}
+.setGroupLabel{margin:0 0 8px 16px;font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#76828d}
+.setList{border-radius:16px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(20,30,40,.05),0 12px 30px -24px rgba(20,30,40,.4);overflow:hidden;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.setList>*+*,.setList>.setRow+.setRow{border-top:1px solid rgba(31,42,51,.08)}
+.setRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;width:100%;min-height:54px;margin:0;padding:9px 16px;box-sizing:border-box;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none}
+.setRowText{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.setRowText>label,.setRowText>span{font-size:15px;font-weight:750;line-height:1.3}
+.setRowText small{font-size:12.5px;font-weight:650;line-height:1.3;color:#76828d}
+.setRowControl{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;margin-left:auto}
+.setInput,.setSelect{width:260px;max-width:100%;min-height:38px;margin:0;padding:8px 12px;box-sizing:border-box;border:1px solid transparent;border-radius:10px;background:rgba(31,42,51,.055);color:inherit;font:650 15px/1.2 'Nunito',sans-serif;outline:none;transition:background .15s,border-color .15s,box-shadow .15s}
+.setSelect{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2376828d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;cursor:pointer}
+.setInput::placeholder{color:#9aa4ad}
+.setInput:focus,.setSelect:focus{background-color:#fff;border-color:rgba(91,108,240,.5);box-shadow:0 0 0 3px rgba(91,108,240,.12)}
+.setValue{font-size:15px;font-weight:650;color:#76828d;overflow-wrap:anywhere;text-align:right}
+.setBtn{flex:none;min-height:36px;margin:0;padding:0 16px;border:0;border-radius:99px;background:#1f2a33;color:#fff;font:800 13px/1 'Nunito',sans-serif;cursor:pointer;white-space:nowrap}
+.setBtn.quiet{background:rgba(31,42,51,.08);color:#1f2a33}
+.setBtn:disabled{opacity:.35;cursor:default}
+.setBtn:focus-visible,.setAction:focus-visible,.setSwitch:focus-visible{outline:2px solid #5B6CF0;outline-offset:2px}
+.setAction{cursor:pointer;transition:background .12s}
+.setAction .setRowText>span{color:#3B5BDB}
+.setAction.danger .setRowText>span{color:#D93A3A}
+.setAction:hover:not(:disabled){background:rgba(31,42,51,.035)}
+.setAction:disabled{opacity:.5;cursor:default}
+.setSearch .setInput{flex:1 1 180px;width:auto}
+.setSwitch{position:relative;flex:none;width:48px;height:28px;margin:0;padding:0;border:0;border-radius:99px;background:rgba(31,42,51,.16);cursor:pointer;transition:background .2s}
+.setSwitch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .2s cubic-bezier(.3,.7,.4,1.2)}
+.setSwitch.on{background:#22B573}
+.setSwitch.on i{transform:translateX(20px)}
+.setSwitch:disabled{opacity:.5}
+.setDot{flex:none;width:9px;height:9px;border-radius:50%;background:#C4CBD2}
+.setDot.ok{background:#22B573}.setDot.warn{background:#F59E0B}.setDot.bad{background:#E5484D}
+.setFoot{margin:8px 16px 0;font-size:12.5px;font-weight:650;line-height:1.45;color:#76828d}
+.setHelp summary{cursor:pointer;width:fit-content;font-weight:800;color:#3B5BDB;list-style:none}
+.setHelp summary::-webkit-details-marker{display:none}
+.setHelp ol{margin:8px 0 0;padding-left:18px}
+.setHelp li+li{margin-top:3px}
+.setHelp code{font-size:11.5px;padding:1px 5px;border-radius:5px;background:rgba(31,42,51,.07)}
+@media(max-width:760px){
+  .setPage{grid-template-columns:1fr;gap:0;margin:0 auto 110px;padding:0}
+  .setNav{position:static}
+  .setTitle{margin:4px 0 16px 4px;font-size:32px}
+  .setNavList{gap:0;border-radius:16px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(20,30,40,.05),0 12px 30px -24px rgba(20,30,40,.4);overflow:hidden}
+  .setNavItem{min-height:54px;padding:8px 14px;border-radius:0;font-size:16px}
+  .setNavItem+.setNavItem{border-top:1px solid rgba(31,42,51,.08)}
+  .setNavItem.on{background:transparent;box-shadow:none}
+  .setNavItem>svg{display:block}
+  .setPage:not(.inSection) .setPane{display:none}
+  .setPage.inSection .setNav{display:none}
+  .setBack{display:inline-flex;align-items:center;gap:2px;margin:0 0 2px -6px;padding:8px 6px;border:0;background:none;color:#3B5BDB;font:750 16px/1 'Nunito',sans-serif;cursor:pointer}
+  .setBack svg{width:20px;height:20px}
+  .setPaneTitle{font-size:28px;margin:0 0 18px 4px}
+  .setRowControl{flex:1 1 100%;justify-content:flex-start;margin-left:0}
+  .setRow:has(.setSwitch) .setRowControl,.setRow:has(>.setRowControl>.setValue:only-child) .setRowControl,.setRow:has(>.setRowControl>.setDot) .setRowControl{flex:0 0 auto;margin-left:auto}
+  .setInput,.setSelect{width:100%;font-size:16px}
+  .setRowControl:has(.setBtn) .setInput{flex:1 1 auto;width:auto;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -3815,7 +3869,6 @@ const COL = {
   weather:  {p:"#DDF4FF", v:"#00B4DC", d:"#0E6E8C"},
   world:    {p:"#E8F5DF", v:"#64B82E", d:"#3D7A16"},
   recall:   {p:"#ECECEE", v:"#8E8E93", d:"#3F3F45"},
-  weekly:   {p:"#ECEEF2", v:"#7B8190", d:"#4B5260"},
   note:     {p:"#FFF5C2", v:"#FFCC00", d:"#8A6A00"},
   birthdays:{p:"#FFE2ED", v:"#FF3F79", d:"#A81C4C"},
   timer:    {p:"#F1DBE0", v:"#7A1F35", d:"#5A1526"},
@@ -4024,34 +4077,43 @@ const DAILY_CONTENT_KEYS=["word","worth","spanish","german","music","world","wea
 /* DAILY_UX_CONTRACT_START */
 const DAILY_TILE_LABELS={history:"History",word:"Word",worth:"Knowledge",spanish:"Español",german:"Deutsch",music:"Song",world:"World news",weather:"Weather",brainflex:"Brainflex",philo:"Philosophy",academic:"Study",account:"Account",settings:"Daily content",brain:"Memory",answers:"Quiz answers"};
 const DAILY_SETUP_STATES=new Set(["disabled","personal_key","missing_key","invalid_key","missing_course","server_unconfigured","service_update","browser_lock_unavailable","signin_required"]);
+/* Every problem reads in a glance: a short title, one short line (shown in the pop-up, a hover
+   hint on the tile) and one action. Tiles that share a problem are told once, together. */
 function dailyIssueInfo(key,state,message="",personalOverride=false){
   const personal=key==="academic"||personalOverride;
+  const brief=text=>text&&text.length<=70?text:"";
   const info={
-    disabled:["Daily content is off","This tile is switched off in Settings → Daily content. Adding it to Today does not enable daily generation.","enable","Enable & load"],
-    personal_key:["API key missing","Add your Claude API key in Settings to create this personal content.","key","Add API key"],
-    missing_key:personal?["API key missing","Add your Claude API key in Settings to create today’s study content.","key","Add API key"]:["Service API key missing","The shared daily service has no Claude API key. The app owner needs to add it in Cloudflare; adding a personal key won’t fix this tile.","settings","View connection setup"],
-    invalid_key:personal?["API key rejected","Claude rejected your personal key. Update it in Settings, then retry.","key","Update API key"]:["Service API key rejected","Claude rejected the shared service’s key. The app owner needs to update it in Cloudflare.","settings","View connection setup"],
-    missing_course:["Course notes missing","Add a course with notes so Study can use your own material.","courses","Add course notes"],
-    server_unconfigured:["Daily service needs setup","The daily service is missing its safe-loading coordinator. Deploy the updated worker and connect DAILY_COORDINATOR in Cloudflare.","settings","View connection setup"],
-    service_update:["Daily service needs an update","The service could not return content for this day. Deploy the updated daily service, then retry. Saved tiles stay as they are.","settings","View connection setup"],
-    browser_lock_unavailable:["Browser update needed","This browser cannot safely coordinate daily saves. Open the dashboard in an up-to-date Chrome, Edge, Safari or Firefox.","none",null],
-    signin_required:["Sign-in expired","Sign in again to check your saved day before loading missing tiles. Your saved content remains on this device.","signin","Sign in"],
-    sync_pending:["Couldn’t check your saved day","The account service could not be reached. Reconnect, then retry. No new content will replace your saved day.","retry","Retry connection"],
-    offline:["You’re offline","Reconnect to the internet, then retry this tile. Saved content and progress are kept.","retry","Retry tile"],
-    timeout:["The request timed out","The service took too long to respond. It may still be saving your tile; retry will check the saved result first.","retry","Retry tile"],
-    rate_limit:["Service limit reached","The content service is busy or its allowance is exhausted. Wait a little; the app owner may need to check service credit.","retry","Retry tile"],
-    server_outdated:["Your daily server predates this tile","The deployed daily service doesn’t know this tile yet. Add your Claude API key to create it yourself now, or paste the updated worker into Cloudflare once.","key","Add API key"],
-    invalid_content:["Incomplete response","The service returned incomplete content, so it was not shown or marked as loaded. Retry to fetch a valid tile.","retry","Retry tile"],
-    bad_response:["Unexpected service response","The service returned an unreadable response. Retry; if it continues, check the daily service deployment.","retry","Retry tile"],
-    server_storage_error:["The service couldn’t save this tile","Server storage is unavailable. Nothing unsaved is shown as a real tile. Retry when storage is working.","retry","Retry tile"],
-    storage_error:["This browser couldn’t save the tile","Browser storage may be full or blocked. Allow site storage or free some space, then retry. Saved tiles are kept.","retry","Retry tile"],
-    feed_unavailable:["News sources unavailable","The news feeds could not be reached, so no invented briefing was shown. Retry when the feeds are available.","retry","Retry tile"],
-    processing:["Content is still loading","Another request may be finishing this tile. Check again shortly; a saved result will be reused.","retry","Check again"],
-    interrupted:["Loading was interrupted","No successful result was saved. Retry will fill this gap and keep every saved tile.","retry","Retry tile"],
-    service_error:["Daily service unavailable",message||"The service returned an error. Retry shortly; if it continues, the service needs attention.","retry","Retry tile"],
-    error:["Couldn’t load today",message||"The request failed. Check your connection, then retry. Saved tiles and progress are kept.","retry","Retry tile"]
-  }[state]||["Not loaded yet",key==="weather"?"Weather needs an internet connection, no API key.":"Load this tile once. Its content stays for the day.","retry","Load tile"];
+    disabled:["Off in Settings","Turned off in Settings › Daily content.","enable","Turn on"],
+    personal_key:["Needs your Claude key","Add it in Settings › Connections.","key","Add key"],
+    missing_key:personal?["Needs your Claude key","Add it in Settings › Connections.","key","Add key"]:["Service key missing","The service owner adds it in Cloudflare.","settings","Details"],
+    invalid_key:personal?["Claude key rejected","Update it in Settings › Connections.","key","Update key"]:["Service key rejected","The service owner updates it in Cloudflare.","settings","Details"],
+    missing_course:["No course notes","Add a course to study from.","courses","Add notes"],
+    server_unconfigured:["Service needs setup","The service owner finishes it in Cloudflare.","settings","Details"],
+    service_update:["Service needs an update","The service owner redeploys it.","settings","Details"],
+    browser_lock_unavailable:["Browser too old","Use an up-to-date Chrome, Safari, Edge or Firefox.","none",null],
+    signin_required:["Signed out","Sign in again; saved content remains.","signin","Sign in"],
+    sync_pending:["Can’t reach your account","Your saved day is kept.","retry","Reconnect"],
+    offline:["You’re offline","Saved content is kept.","retry","Retry"],
+    timeout:["Took too long","A retry checks the saved result first.","retry","Retry"],
+    rate_limit:["Service busy","Try again in a little while.","retry","Retry"],
+    server_outdated:["Not on the service yet","Your own Claude key can make it now.","key","Use my key"],
+    invalid_content:["Incomplete content","Not shown or marked as loaded.","retry","Retry"],
+    bad_response:["Unreadable response","The service sent something unexpected.","retry","Retry"],
+    server_storage_error:["Service couldn’t save","Its storage is unavailable.","retry","Retry"],
+    storage_error:["Browser storage full","Free some space or allow site storage.","retry","Retry"],
+    feed_unavailable:["News feeds unreachable","Nothing invented is shown.","retry","Retry"],
+    processing:["Still loading","A saved result will be reused.","retry","Check again"],
+    interrupted:["Interrupted","Nothing was saved yet.","retry","Retry"],
+    service_error:["Service error",brief(message)||"The service returned an error.","retry","Retry"],
+    error:["Couldn’t load",brief(message)||"Check the connection.","retry","Retry"]
+  }[state]||["Not loaded",key==="weather"?"Needs internet, no API key.":"Loads once, stays for the day.","retry","Load"];
   return {key,state,title:info[0],detail:info[1],actionType:info[2],action:info[3]};
+}
+/* Problems that share their title and action collapse into one: the tiles they touch are listed. */
+function groupDailyIssues(issues){
+  const groups=new Map();
+  (issues||[]).forEach(issue=>{ const id=issue.title+"|"+(issue.action||""); const g=groups.get(id); if(g){ if(!g.keys.includes(issue.key)) g.keys.push(issue.key); } else groups.set(id,{...issue,keys:[issue.key]}); });
+  return [...groups.values()];
 }
 function dailyRefreshPlan(keys,content,status,hydrated=true,busy=false){
   const unique=[...new Set(keys)], missing=dailyRequestKeys(unique,content);
@@ -5003,7 +5065,6 @@ function recallPickRow(session,keys,last,byId){
 /* RECALL_CORE_END */
 
 
-function streakOf(log,id){ const dt=!!(log[todayKey]&&log[todayKey][id]); let s=0,start=dt?0:1; for(let d=start;d<400;d++){ const k=addDays(todayKey,-d); if(log[k]&&log[k][id]) s++; else break; } return s; }
 function weekCount(log,id){ let c=0; for(let d=0;d<7;d++){ const k=addDays(todayKey,-d); if(log[k]&&log[k][id]) c++; } return c; }
 const HABIT_STREAK_COLORS=["#0FAF83","#5B6CF0","#A75BEA","#E6902E","#E85C87","#1595B8","#71A63B","#D35B40"];
 
@@ -5018,10 +5079,40 @@ const GenerateEmpty=({busy,onGenerate,label="Load today"})=>{
   return <button type="button" className="emptyState genState genBtn" title={label} onClick={onGenerate}><span className="genGlyph">✦</span><span className="genCap">{label}</span></button>;
 };
 const PlainEmpty=({children})=><div className="plainEmpty">{children}</div>;
-function DailyLoadState({state,title,detail,action,onAction,secondaryAction,onSecondary,disabled=false}){
-  return <div className="dailyLoadState" role="status"><div className="dailyLoadCopy">{state==="loading"&&<span className="genSpin" aria-hidden="true"/>}<strong>{title}</strong><p>{detail}</p></div>{(action||secondaryAction)&&<div className="dailyLoadActions">{action&&<button type="button" className="pill" disabled={disabled} onClick={onAction}>{action}</button>}{secondaryAction&&<button type="button" className="link" disabled={disabled} onClick={onSecondary}>{secondaryAction}</button>}</div>}</div>;
+/* A tile that has no content yet says only what is wrong and offers one action; the line that
+   explains it is the hover hint. When the same problem touches several tiles, the banner above
+   Today carries the action and each tile keeps just the title. */
+function DailyLoadState({state,title,detail,action,onAction,disabled=false,shared=false}){
+  return <div className={"dailyLoadState"+(shared?" shared":"")} role="status" title={detail||undefined}><div className="dailyLoadCopy">{state==="loading"&&<span className="genSpin" aria-hidden="true"/>}<strong>{title}</strong></div>{action&&!shared&&<div className="dailyLoadActions"><button type="button" className="pill" disabled={disabled} onClick={onAction}>{action}</button></div>}</div>;
 }
 const AppIcon=({name})=>{ const paths={sparkle:<><path d="M12 3l1.15 3.1L16 7.5l-2.85 1.4L12 12l-1.15-3.1L8 7.5l2.85-1.4L12 3Z"/><path d="M5 13l.8 2.2L8 16l-2.2.8L5 19l-.8-2.2L2 16l2.2-.8L5 13Z"/><path d="M18 12l.65 1.35L20 14l-1.35.65L18 16l-.65-1.35L16 14l1.35-.65L18 12Z"/></>,settings:<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.6v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V9.6h.1A1.7 1.7 0 0 0 4.6 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.5 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.17.35.38.68.68.94.3.26.68.4 1.08.42H21v4h-.1A1.7 1.7 0 0 0 19.4 15Z"/></>,layout:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 10h12"/></>,check:<path d="m5 12 4 4L19 6"/>}; return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>; };
+/* SETTINGS_LAYOUT: Settings is a plain settings app. The menu is data: a new section is one
+   entry here and one pane in App; a new setting is one row in a section's group. Rows put the
+   label on the left and the control on the right, and every change saves as it is made. */
+const SETTINGS_SECTIONS=[
+  {id:"account",label:"Account",icon:"person",color:"#5B6CF0"},
+  {id:"appearance",label:"Appearance",icon:"palette",color:"#E85C87"},
+  {id:"location",label:"Location",icon:"pin",color:"#1595B8"},
+  {id:"daily",label:"Daily content",icon:"sparkle",color:"#E6902E"},
+  {id:"connections",label:"Connections",icon:"plug",color:"#0FAF83"},
+  {id:"data",label:"Data",icon:"box",color:"#7B8190"}
+];
+const SET_ICONS={
+  person:<><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></>,
+  palette:<><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.8 2-1.8 0-1.4-1.3-1.7-1.3-2.9 0-1 .8-1.6 1.9-1.6h2.1a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="8" cy="11" r="1.1"/><circle cx="11" cy="7.6" r="1.1"/><circle cx="15.2" cy="8.4" r="1.1"/></>,
+  pin:<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></>,
+  sparkle:<path d="M12 3.5l1.7 4.6 4.8 1.6-4.8 1.7L12 16l-1.7-4.6-4.8-1.7 4.8-1.6L12 3.5ZM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/>,
+  plug:<><path d="M9 3.5v4.5M15 3.5v4.5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8ZM12 17v3.5"/></>,
+  box:<><path d="M4 7.5 12 3.5l8 4v9L12 20.5l-8-4v-9Z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></>,
+  chevron:<path d="m9.5 6 6 6-6 6"/>,
+  back:<path d="m14.5 6-6 6 6 6"/>
+};
+const SetIcon=({name})=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SET_ICONS[name]}</svg>;
+const SetGroup=({label,foot,children})=><section className="setGroup">{label&&<h3 className="setGroupLabel">{label}</h3>}<div className="setList">{children}</div>{foot&&<div className="setFoot">{foot}</div>}</section>;
+const SetRow=({label,sub,htmlFor,children})=><div className="setRow"><div className="setRowText">{htmlFor?<label htmlFor={htmlFor}>{label}</label>:<span>{label}</span>}{sub&&<small>{sub}</small>}</div>{children!=null&&<div className="setRowControl">{children}</div>}</div>;
+const SetAction=({children,sub,onClick,danger,disabled})=><button type="button" className={"setRow setAction"+(danger?" danger":"")} onClick={onClick} disabled={disabled}><span className="setRowText"><span>{children}</span>{sub&&<small>{sub}</small>}</span></button>;
+const SetSwitch=({id,checked,label,onChange,disabled})=><button type="button" role="switch" id={id} aria-checked={!!checked} aria-label={label} disabled={disabled} className={"setSwitch"+(checked?" on":"")} onClick={()=>onChange(!checked)}><i/></button>;
+const enterCommits=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.currentTarget.blur(); } };
 function buildMindTree(topics){ const root={children:{},entries:[]}; Object.entries(topics||{}).forEach(([path,list])=>{ let node=root; path.split(" › ").filter(Boolean).forEach(part=>{ node.children[part]=node.children[part]||{children:{},entries:[]}; node=node.children[part]; }); (list||[]).forEach(e=>node.entries.push({...e,_topic:path})); }); return root; }
 function MindNode({name,node,depth,onRemove}){ const colours=["#6257e7","#0891b2","#059669","#db2777","#ea580c"],accent=colours[depth%colours.length]; return <div className="mindNode" style={{"--depth":depth,"--mindAccent":accent}}><div className="mindNodeHead"><span className="mindNodeDot"/><span>{name}</span></div>{node.entries.length>0&&<div className="mindEntries">{node.entries.map(e=><div className="mindEntry" key={e.id}><span>{e.text}</span><button className="del" aria-label="Delete note" onClick={()=>onRemove(e._topic,e.id)}>×</button></div>)}</div>}{Object.entries(node.children).sort(([a],[b])=>a.localeCompare(b)).map(([child,childNode])=><MindNode key={child} name={child} node={childNode} depth={depth+1} onRemove={onRemove}/>)}</div>; }
 function MindMap({topics,onRemove}){ const tree=buildMindTree(topics); return <div className="mindTree">{Object.entries(tree.children).sort(([a],[b])=>a.localeCompare(b)).map(([name,node])=><MindNode key={name} name={name} node={node} depth={0} onRemove={onRemove}/>)}</div>; }
@@ -5263,7 +5354,6 @@ const CURATED_TILE_LAYOUT={
   world:{desktop:[4,4],phone:[2,2],family:"large"},
   recall:{desktop:[4,4],phone:[2,2],family:"large"},
   pushups:{desktop:[2,2],phone:[1,1],family:"small"},
-  weekly:{desktop:[4,4],phone:[2,2],family:"large"},
   birthdays:{desktop:[2,2],phone:[1,1],family:"small"},
   brain:{desktop:[4,2],phone:[2,2],family:"large"},
   brainflex:{desktop:[4,2],phone:[2,2],family:"wide"},
@@ -5320,7 +5410,6 @@ const LIBRARY_META={
   stats:["life","stats streak best record perfect days progress percentage flame"],
   movie:["life","movies films watch-list cinema next movie"],
   matrix:["plan","priorities eisenhower matrix urgent important post-it sticky notes board pin to-do"],
-  weekly:["life","stats statistics weekly history progress review"],
 };
 const normaliseLibrarySearch=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const matchesLibraryWidget=(id,label,query,category)=>{
@@ -5330,7 +5419,7 @@ const matchesLibraryWidget=(id,label,query,category)=>{
 };
 const DEFAULT_TODAY_TILES=["goals","habits","weather","word","world"];
 const DEFAULT_TODAY_LAYOUT_VERSION=6;
-const V2_ORDER=["clock","stats","goals","habits","sustain","breathing","health","shopping","agenda","matrix","events","movie","note","weather","timer","worth","history","country","word","music","art","spanish","german","world","recall","pushups","weekly","birthdays","brain","brainflex","academic","philo","people"];
+const V2_ORDER=["clock","stats","goals","habits","sustain","breathing","health","shopping","agenda","matrix","events","movie","note","weather","timer","worth","history","country","word","music","art","spanish","german","world","recall","pushups","birthdays","brain","brainflex","academic","philo","people"];
 const NEED_V2_LAYOUT=load("designVersion",0)<2;
 let GEN_PREFS_MIGRATED=false;
 const EVENTS_TILE_INTRODUCED=load("eventsTileIntroduced",false);
@@ -5681,17 +5770,16 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const [people,setPeople]=useState(()=>load("peopleMet",[]));
   const [recallList,setRecallList]=useState(()=>load("recall",[]));
   const [keyField,setKeyField]=useState(()=>getKey());
-  const [garminKeyField,setGarminKeyField]=useState(()=>load("garminKey",""));
   const [profileName,setProfileName]=useState(()=>load("profileName","Fefe"));
   const [nameField,setNameField]=useState(()=>load("profileName","Fefe"));
   const [usernameField,setUsernameField]=useState(()=>load("profileUsername",""));
   const [accountEmail,setAccountEmail]=useState(()=>localStorage.getItem(ACCOUNT_EMAIL_KEY)||"");
   const [locationProfile,setLocationProfile]=useState(()=>getLocationProfile());
-  const [locationQuery,setLocationQuery]=useState(()=>{ const loc=getLocationProfile(); return [loc.name,loc.region].filter(Boolean).join(", "); });
+  const [locationQuery,setLocationQuery]=useState("");
   const [locationMatches,setLocationMatches]=useState([]);
   const [locationBusy,setLocationBusy]=useState(false);
-  const [showBirthdayHelp,setShowBirthdayHelp]=useState(false);
-  const [showHealthHelp,setShowHealthHelp]=useState(false);
+  const [settingsSection,setSettingsSection]=useState("");
+  const [pwOpen,setPwOpen]=useState(false);
   const [syncId,setSyncIdState]=useState(()=>getSyncId());
   const [syncField,setSyncField]=useState("");
   const [syncBusy,setSyncBusy]=useState(false);
@@ -5713,8 +5801,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const [locationFeedback,setLocationFeedback]=useState("");
   const [notice,setNotice]=useState(null);
   const [loadProblems,setLoadProblems]=useState(null);
-  const [showServiceSetup,setShowServiceSetup]=useState(false);
-  const showLoadProblems=(issues,title="Loading needs attention")=>setLoadProblems({title,issues:[...new Map(issues.map(issue=>[issue.key+":"+issue.state,issue])).values()]});
+  const showLoadProblems=(issues,title="Something needs attention")=>setLoadProblems({title,issues:[...new Map(issues.map(issue=>[issue.key+":"+issue.state,issue])).values()]});
   const notify=(message,action=null,actionLabel="Undo")=>setNotice({message,action,actionLabel});
   useEffect(()=>{const show=event=>{const issue=dailyIssueInfo(event.detail?.key||"answers","storage_error");showLoadProblems([{...issue,actionType:"none",action:null}]);};window.addEventListener("dashboard-storage-error",show);return()=>window.removeEventListener("dashboard-storage-error",show);},[]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),6500);return()=>clearTimeout(timer);},[notice]);
@@ -5739,47 +5826,44 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     save("genPrefs",next); GEN_PREFS_MIGRATED=true;
     return next;
   });
-  const [genCfgStatus,setGenCfgStatus]=useState("");
+  const [genCfgStatus,setGenCfgStatus]=useState("");   // the daily service: checking | connected | update | unreachable
+  const [genSave,setGenSave]=useState("");             // the last save of the choices: saving | saved | unsaved
   const [genCfgBusy,setGenCfgBusy]=useState(false);
   const genEnabled=id=> (genPrefs===null?(genServerState?.tiles||["word","german"]):genPrefs).includes(id);
-  const pushGenConfig=async(tiles)=>{
+  /* `track` shows the save in Settings; background saves (a migration, a tile introduced on its own) stay quiet */
+  const pushGenConfig=async(tiles,{track=true}={})=>{
     if(!SHARED_URL) return;
-    setGenCfgStatus("Saving…");
-    try{ const r=await fetch(SHARED_URL+"/shared/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tiles}),signal:AbortSignal.timeout(15000)}); if(!r.ok) throw new Error("bad"); setGenCfgStatus("Preferences saved. Today’s saved tiles stay available."); return true; }
-    catch(e){ setGenCfgStatus("Couldn’t save to the daily service. Your selection remains on this device; apply again to finish.");showLoadProblems([{...dailyIssueInfo("settings","service_error","Your selection could not be saved to the daily service. Check your connection, then Apply preferences again."),actionType:"settings",action:"Open daily settings"}]); return false; }
+    const mark=state=>{ if(track) setGenSave(state); };
+    mark("saving");
+    try{ const r=await fetch(SHARED_URL+"/shared/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tiles}),signal:AbortSignal.timeout(15000)}); if(!r.ok) throw new Error("bad"); mark("saved"); return true; }
+    catch(e){ mark("unsaved"); return false; }
   };
   const toggleGenTile=(id)=>{
     const base = genPrefs===null ? (genServerState?.tiles||["word","german"]) : genPrefs.slice();
-    const next = base.includes(id) ? base.filter(x=>x!==id) : [...base,id];
-    setGenPrefs(next); save("genPrefs",next); pushGenConfig(next);
+    const turningOn=!base.includes(id), next = turningOn ? [...base,id] : base.filter(x=>x!==id);
+    setGenPrefs(next); save("genPrefs",next);
+    Promise.resolve(pushGenConfig(next)).then(ok=>{ if(ok&&turningOn&&activeTiles.includes(id)&&!validDailyTile(id,load("daily:"+todayKey,{})[id])){ updateLoadStatus({[id]:{state:"missing"}}); runGen([id],{silent:true}); } }).catch(()=>{});
   };
   const [genServerState,setGenServerState]=useState(null); // null unknown | "old" | {tiles,all}
   const verifyGenConfig=async({silent=false}={})=>{
     if(!SHARED_URL) return;
-    setGenCfgStatus("Checking the server…");
+    setGenCfgStatus("checking");
     try{
       const r=await fetch(SHARED_URL+"/shared/config",{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!r.ok) throw new Error("no-route");
       const doc=await r.json();
       const effective=doc&&(Array.isArray(doc.active)?doc.active:doc.tiles);
       if(!Array.isArray(effective))throw new Error("no-route");
-      setGenServerState({tiles:effective,all:doc.all||SHARED_AI_TILES.map(t=>t[0])});
-      const labels=effective.map(id=>{ const f=SHARED_AI_TILES.find(t=>t[0]===id); return f?f[1]:id; });
-      setGenCfgStatus((doc.safeRetry?"Safe daily loading is connected. Enabled: ":"The daily service needs its safe-loading update. Enabled: ")+(labels.length?labels.join(", "):"none"));
+      setGenServerState({tiles:effective,all:doc.all||SHARED_AI_TILES.map(t=>t[0]),safe:!!doc.safeRetry});
+      setGenCfgStatus(doc.safeRetry?"connected":"update");
     }catch(e){
       setGenServerState("old");
-      setGenCfgStatus("Couldn’t verify daily preferences. Check your connection and the service setup below.");
-      if(!silent)showLoadProblems([{...dailyIssueInfo("settings","service_error","Couldn’t check daily preferences. The service may be unreachable or needs its update."),actionType:"settings",action:"Open daily settings"}]);
+      setGenCfgStatus("unreachable");
     }
   };
   useEffect(()=>{if(SHARED_URL)verifyGenConfig({silent:true});},[]);
-  useEffect(()=>{if(GEN_PREFS_MIGRATED&&SHARED_URL){GEN_PREFS_MIGRATED=false;Promise.resolve(pushGenConfig(genPrefs)).catch(()=>{});}},[]);
-  const applyGenNow=async()=>{
-    if(!SHARED_URL||genCfgBusy)return;
-    setGenCfgBusy(true);
-    try{if(!await pushGenConfig(genPrefs===null?(genServerState?.tiles||["word","german"]):genPrefs))return;await runGen((genPrefs===null?(genServerState?.tiles||["word","german"]):genPrefs),{silent:true});setGenCfgStatus("Preferences applied. Saved content is kept; only missing tiles were retried.");}
-    finally{setGenCfgBusy(false);}
-  };
+  useEffect(()=>{if(GEN_PREFS_MIGRATED&&SHARED_URL){GEN_PREFS_MIGRATED=false;Promise.resolve(pushGenConfig(genPrefs,{track:false})).catch(()=>{});}},[]);
+
 
   useEffect(()=>{
     const themes=["weave","neutral","atmospheric","aurora","sunset","ocean","paper","graphite"];
@@ -5791,7 +5875,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const [dailyHydrated,setDailyHydrated]=useState(()=>!getAccountToken()&&!getSyncId());
   const [syncChecked,setSyncChecked]=useState(false);
   // Adopt the account's saved day before any request can create missing content.
-  useEffect(()=>{if(forceSignIn)return;let alive=true;(async()=>{const changed=await pullSync();if(!alive)return;if(changed){location.reload();return;}setDailyHydrated(_syncReadOK);setSyncChecked(true);if(!_syncReadOK)showLoadProblems([dailyIssueInfo("account",_syncIssue?.state||"sync_pending")]);})();return()=>{alive=false;};},[]);
+  useEffect(()=>{if(forceSignIn)return;let alive=true;(async()=>{const changed=await pullSync();if(!alive)return;if(changed){location.reload();return;}setDailyHydrated(_syncReadOK);setSyncChecked(true);})();return()=>{alive=false;};},[]);
   const requestPasswordRecovery=async()=>{
     if(authRequestBusy.current||authRecoveryCooldown>0)return;
     authRequestBusy.current=true;setAuthBusy(true);setAuthError("");
@@ -5823,7 +5907,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     }
     setAccountSignedIn(true); location.reload();
   }catch(e){ setAuthError(e.message); } setAuthBusy(false); };
-  const changePassword=async()=>{ if(newPassword.length<8){alert("Password must be at least 8 characters.");return;} try{ await accountRequest("/auth/password",{password:newPassword}); setNewPassword(""); alert("Password updated."); }catch(e){alert(e.message);} };
+  const changePassword=async()=>{ if(newPassword.length<8){notify("At least 8 characters.");return;} try{ await accountRequest("/auth/password",{password:newPassword}); setNewPassword(""); setPwOpen(false); notify("Password changed."); }catch(e){notify("Password not changed. "+String(e.message||"").slice(0,80));} };
   const disconnectAccount=()=>{ localStorage.removeItem(ACCOUNT_TOKEN_KEY); localStorage.removeItem(ACCOUNT_EMAIL_KEY); localStorage.removeItem("fefe_syncStamp"); localStorage.removeItem("fefe_healthToken"); location.reload(); };
   const [deleteBusy,setDeleteBusy]=useState(false);
   const deleteAccount=async()=>{
@@ -5874,15 +5958,15 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   /* Garmin auto-pull: the token is the shared secret between the dashboard and the
      scheduled Garmin script. It is deliberately kept out of the sync snapshot. */
   const connectHealthToken=async()=>{ const t=healthTokenField.trim();
-    if(!/^[A-Za-z0-9_-]{8,}$/.test(t)){ alert("Use 8+ characters — letters, numbers, - or _ — the same token you put in the Garmin script."); return; }
+    if(!/^[A-Za-z0-9_-]{8,}$/.test(t)){ notify("8+ letters, numbers, - or _ (the script’s token)."); return; }
     localStorage.setItem("fefe_healthToken",t); setHealthTokenState(t); setHealthTokenField("");
     setHealthBusy(true); const days=await pullHealth(t); setHealthBusy(false);
     const n=mergeHealthDays(days);
-    alert(n?`Connected. Pulled ${n} day${n===1?"":"s"} from Garmin.`:"Token saved. No data there yet — run the Garmin script, then press Sync now.");
+    notify(n?`Connected · ${n} day${n===1?"":"s"} in.`:"Connected · no data yet.");
   };
   const syncHealthNow=async()=>{ setHealthBusy(true); const days=await pullHealth(); setHealthBusy(false);
-    if(days===null){ alert("Couldn't reach the health store. Check the token and try again."); return; }
-    const n=mergeHealthDays(days); alert(n?`Synced ${n} day${n===1?"":"s"} from Garmin.`:"Reached the store, but it has no days yet.");
+    if(days===null){ notify("Couldn’t reach Garmin data. Check the token."); return; }
+    const n=mergeHealthDays(days); notify(n?`Synced · ${n} day${n===1?"":"s"} in.`:"Synced · nothing new.");
   };
   const disableHealthToken=()=>{ localStorage.removeItem("fefe_healthToken"); setHealthTokenState(""); };
 
@@ -6166,7 +6250,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     let placed=order.filter(x=>ALL.includes(x)); fresh.forEach(([,place])=>{ placed=place(placed); }); setOrder(placed); save("widgetOrder",placed);
     save("introducedTiles",[...(Array.isArray(seen)?seen:[]),...fresh.map(([id])=>id)]);
     // a new daily tile also gets its daily generation switched on, or it would wait in "off"
-    fresh.filter(([id])=>SHARED_KEYS.has(id)).forEach(([id])=>{ Promise.resolve(enableDailyTile(id)).catch(()=>{}); });
+    fresh.filter(([id])=>SHARED_KEYS.has(id)).forEach(([id])=>{ Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{}); });
   },[syncChecked]);
   /* The menu is a dock hidden below the screen: the little arrow at the bottom brings it up,
      and so does pushing past the end of the page (a scroll or a pull up from the bottom). It
@@ -6206,21 +6290,22 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     return()=>{window.removeEventListener("hashchange",syncRoute);window.removeEventListener("popstate",syncRoute);};
   },[]);
 
-  const goSettings=()=>openPage("settings");
+  const openSettings=(section,focusId)=>{ setSettingsSection(section||""); openPage("settings"); if(focusId) setTimeout(()=>{ const el=document.getElementById(focusId); if(el){ el.scrollIntoView({block:"center",behavior:"smooth"}); el.focus({preventScroll:true}); } },80); };
+  const goSettings=()=>openSettings("connections");
   const [genBusy,setGenBusy]=useState(false);
 
   // Every entry point uses this engine; a ready tile is never a generation request.
   const runGen=async(requested,{silent=false}={})=>{
-    if(genBusyRef.current){notify("Tiles are still loading. Saved content is kept; wait for this request to finish.");return;}
+    if(genBusyRef.current){notify("Still loading…");return;}
     if(!dailyHydrated){
       genBusyRef.current=true;setGenBusy(true);
-      try{const changed=await pullSync();if(changed){location.reload();return;}setDailyHydrated(_syncReadOK);setSyncChecked(true);if(!_syncReadOK)showLoadProblems([dailyIssueInfo("account",_syncIssue?.state||"sync_pending")]);}
+      try{const changed=await pullSync();if(changed){location.reload();return;}setDailyHydrated(_syncReadOK);setSyncChecked(true);if(!_syncReadOK&&!silent)showLoadProblems([dailyIssueInfo("account",_syncIssue?.state||"sync_pending")]);}
       finally{genBusyRef.current=false;setGenBusy(false);}return;
     }
     if(logicalDateKeyInZone(new Date(),getLocationProfile().timezone)!==todayKey){location.reload();return;}
     const initial=mergeDailyContent(daily,load("daily:"+todayKey,{}));
     const keys=dailyRequestKeys(requested,initial);
-    if(!keys.length){if(!silent)notify("Everything is saved for today. Your content and progress are unchanged.");return;}
+    if(!keys.length){if(!silent)notify("All saved for today.");return;}
     genBusyRef.current=true;setGenBusy(true);setLoadingKeys(keys);
     const issues={};
     const failed=(key,code,message)=>{updateLoadStatus({[key]:{state:code,message}});if(code==="ready")delete issues[key];else issues[key]=dailyIssueInfo(key,code,message);};
@@ -6295,14 +6380,14 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       if(keys.includes("philo")&&!validDailyTile("philo",load("daily:"+todayKey,{}).philo))remember("philo",philoBankEntry(todayKey));
       const saved=load("daily:"+todayKey,{}),remaining=keys.filter(key=>!validDailyTile(key,saved[key]));
       const problems=remaining.map(key=>issues[key]||dailyIssueInfo(key,"error"));
-      if(problems.length)showLoadProblems(problems);
-      else if(!silent)notify("Today's content is saved. Nothing was replaced; your progress is kept.");
+      if(problems.length){ if(!silent) showLoadProblems(problems,"Some tiles didn’t load"); }
+      else if(!silent)notify("Today’s content is in.");
     }finally{genBusyRef.current=false;setGenBusy(false);setLoadingKeys([]);}
   };
   const generateToday=()=>{
     const selected=ALL_GEN_KEYS.filter(key=>activeTiles.includes(key));
     const plan=dailyRefreshPlan(selected,mergeDailyContent(daily,load("daily:"+todayKey,{})),effectiveDailyStatus,dailyHydrated,genBusy);
-    if(dailyHydrated&&plan.blocked.length&&plan.loadable.length===0){showLoadProblems(plan.blocked.map(key=>dailyIssueInfo(key,effectiveDailyStatus[key].state,effectiveDailyStatus[key].message)),"Finish setting up your tiles");return;}
+    if(dailyHydrated&&plan.blocked.length&&plan.loadable.length===0){showLoadProblems(plan.blocked.map(key=>dailyIssueInfo(key,effectiveDailyStatus[key].state,effectiveDailyStatus[key].message)),"Finish setting up");return;}
     return runGen(selected);
   };
   const regenerateOne=key=>runGen([key]);
@@ -6560,25 +6645,19 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     drag.current=null;
   };
 
-  const saveSettings=()=>{
-    const keyChanged=keyField.trim()!==getKey();
-    const locationChanged=JSON.stringify(locationProfile)!==JSON.stringify(getLocationProfile());
-    const nextName=nameField.trim()||"Fefe";
-    save("profileName",nextName);
-    save("profileUsername",usernameField.trim());
-    save("backgroundTheme",backgroundTheme);
-    setProfileName(nextName);
-    setNameField(nextName);
-    localStorage.setItem("fefe_apiKey",keyField.trim());
-    if(keyChanged)updateLoadStatus({academic:{state:keyField.trim()?"missing":"personal_key"}});
-    save("garminKey",garminKeyField.trim());
-    save("location",locationProfile);
-    setLocationFeedback("");
-    notify("Changes saved.");
-    if(locationChanged){
-      notify(weather?"City saved. Today’s weather snapshot is kept; the new city applies tomorrow.":"City saved. Retry Weather to load it for this location.");
-    }
+  /* Settings save as they change: a field when it is left (or Enter), a choice when it is made. */
+  const commitProfile=()=>{
+    const next=nameField.trim()||"Fefe"; if(next!==profileName){ save("profileName",next); setProfileName(next); } setNameField(next);
+    const user=usernameField.trim(); if(user!==load("profileUsername","")) save("profileUsername",user); setUsernameField(user);
   };
+  const commitKey=()=>{
+    const k=keyField.trim(); if(k===getKey()) return;
+    localStorage.setItem("fefe_apiKey",k); setKeyField(k);
+    updateLoadStatus({academic:{state:k?"missing":"personal_key"}});
+    notify(k?"Claude key saved.":"Claude key removed.");
+  };
+  const pickBackground=value=>{ setBackgroundTheme(value); save("backgroundTheme",value); };
+
   const resetLayout=()=>{
     const previousOrder=order,previousSizes=sizes;
     save("widgetOrder",ALL);save("sizes",DEFSIZE);setOrder(ALL);setSizes(DEFSIZE);
@@ -6588,16 +6667,16 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     if(locationBusy)return;const query=locationQuery.trim();setLocationFeedback("");
     if(!query){setLocationMatches([]);return;}
     setLocationBusy(true);setLocationMatches([]);
-    try{const matches=await searchPlaces(query);setLocationMatches(matches);if(!matches.length)setLocationFeedback("No cities found. Try a nearby city.");}
-    catch(e){setLocationFeedback("Couldn’t search for cities. Please try again.");}
+    try{const matches=await searchPlaces(query);setLocationMatches(matches);if(!matches.length)setLocationFeedback("No city found.");}
+    catch(e){setLocationFeedback("Search unavailable. Try again.");}
     finally{setLocationBusy(false);}
   };
   const pickLocation=place=>{
     const next={ name:place.name, region:place.region||"", country:place.country||"", latitude:place.latitude, longitude:place.longitude, timezone:place.timezone||"UTC" };
     setLocationProfile(next);
-    setLocationQuery([next.name,next.region].filter(Boolean).join(", "));
     setLocationMatches([]);
-    setLocationFeedback("City selected. Save changes to use it.");
+    save("location",next); setLocationQuery(""); setLocationFeedback("");
+    notify("City saved"+(weather?". Weather follows from tomorrow.":"."));
   };
   const importVcf=(file)=>{ if(!file) return; const r=new FileReader();
     r.onload=()=>{ try{
@@ -6626,8 +6705,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     if(active.has("goals")) checks.push(goalsOK(k));
     return checks.length>0&&checks.every(Boolean); };
   const countPerfect=()=>{ let n=0; for(let i=0;i<200;i++){ if(isPerfectDay(addDays(todayKey,-i))) n++; } return n; };
-  const habitStreak=(id)=>{ const fr=freezes[id]||[]; const ok=k=> (habitLog[k]&&habitLog[k][id]) || fr.indexOf(k)>=0;
-    let s=0, start=ok(todayKey)?0:1; for(let d=start; d<400; d++){ const k=addDays(todayKey,-d); if(ok(k)) s++; else break; } return s; };
   const iceState=()=>{ const perfect=countPerfect(), used=iceUsed(icesSpent,dayIces,isPerfectDay); return { perfect, used, available:Math.max(0,perfect-used) }; };
   /* A streak runs through flames and the days kept by an ice. */
   const streakDay=k=>isPerfectDay(k)||dayIces.includes(k);
@@ -6639,13 +6716,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   };
   const appDaysStreak=(()=>{ const set=new Set(appDays); let s=0; for(let d=0; d<400; d++){ const k=addDays(todayKey,-d); if(set.has(k)) s++; else break; } return s; })();
   const appDaysTotal=appDays.length;
-  const coverGap=(id)=>{ const st=iceState(); if(st.available<=0){ alert("No ice yet. Each 100% day earns one 🧊."); return; }
-    const fr=freezes[id]||[]; const ok=k=> (habitLog[k]&&habitLog[k][id]) || fr.indexOf(k)>=0;
-    let d=0; while(d<90 && ok(addDays(todayKey,-d))) d++;
-    if(d>=90){ alert("No recent gap to cover for this habit — your streak is already unbroken."); return; }
-    const gap=addDays(todayKey,-d);
-    const nf={...freezes,[id]:[...fr,gap]}; setFreezes(nf); save("freezes",nf);
-    const ns=icesSpent+1; setIcesSpent(ns); save("icesSpent",ns); };
 
 
   const zoneParts=zonedParts(now,locationProfile.timezone);
@@ -6679,17 +6749,14 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     }
   });
   const refreshPlan=dailyRefreshPlan(expectedGenKeys,view,effectiveDailyStatus,dailyHydrated,genBusy);
-  const openDailySettings=target=>{
-    setShowServiceSetup(target==="daily-content");openPage("settings");
-    setTimeout(()=>{const control=document.getElementById(target||"daily-content");if(control){control.scrollIntoView({block:"center",behavior:"smooth"});control.focus({preventScroll:true});}},80);
-  };
-  const enableDailyTile=async key=>{
+  const openDailySettings=target=>openSettings(target==="claude-key"?"connections":"daily",target==="claude-key"?"claude-key":"");
+  const enableDailyTile=async(key,{quiet=false}={})=>{
     const base=load("genPrefs",null)||genServerState?.tiles||["word","german"],next=[...new Set([...base,key])];
     setGenCfgBusy(true);
     try{
-      if(!await pushGenConfig(next)){showLoadProblems([dailyIssueInfo(key,"service_error","The daily setting could not be saved to the service. Check the connection, then try enabling it again.")]);return;}
+      if(!await pushGenConfig(next,{track:!quiet})){if(!quiet)showLoadProblems([dailyIssueInfo(key,"service_error","Couldn’t turn it on. Check the connection.")]);return;}
       setGenPrefs(next);save("genPrefs",next);updateLoadStatus({[key]:{state:"missing"}});
-      await runGen([key]);
+      await runGen([key],{silent:quiet});
     }finally{setGenCfgBusy(false);}
   };
   const handleDailyIssue=issue=>{
@@ -6703,15 +6770,18 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   };
   const dailyStateFor=key=>{
     if(!dailyHydrated){
-      if(!syncChecked)return {state:"loading",title:"Checking your saved day",detail:"Your existing content stays safe while the account connects."};
+      if(!syncChecked)return {state:"loading",title:"Checking…",detail:""};
       const issue=dailyIssueInfo(key,_syncIssue?.state||"sync_pending");return {...issue,onAction:()=>handleDailyIssue({...issue,key:"account"})};
     }
-    if(loadingKeys.includes(key))return {state:"loading",title:"Loading today’s content",detail:"Checking saved content first. Your progress stays as it is."};
+    if(loadingKeys.includes(key))return {state:"loading",title:"Loading…",detail:""};
     const status=effectiveDailyStatus[key]||{},issue=dailyIssueInfo(key,status.state||"missing",status.message);
-    return {...issue,disabled:(genBusy||genCfgBusy)&&["retry","enable"].includes(issue.actionType),onAction:()=>handleDailyIssue(issue),secondaryAction:["missing_key","invalid_key","server_unconfigured","service_update"].includes(issue.state)&&key!=="academic"?"Check again":null,onSecondary:()=>regenerateOne(key)};
+    return {...issue,disabled:(genBusy||genCfgBusy)&&["retry","enable"].includes(issue.actionType),onAction:()=>handleDailyIssue(issue)};
   };
+  /* problems on Today's tiles that several tiles share: told once, in the banner */
+  const todayIssueGroups=page!=="dashboard"?[]:groupDailyIssues(ALL_GEN_KEYS.filter(key=>activeNow.has(key)&&!validDailyTile(key,view[key])).map(key=>({...dailyStateFor(key),key})).filter(st=>st&&st.state!=="loading"&&st.title));
+  const sharedIssueKeys=new Set(todayIssueGroups.filter(g=>g.keys.length>1).flatMap(g=>g.keys));
+  const runIssueGroup=g=>{ if(g.actionType==="retry"&&g.keys.length>1&&dailyHydrated) return runGen(g.keys); if(g.actionType==="enable") return Promise.all(g.keys.map(k=>enableDailyTile(k))); return handleDailyIssue({...g,key:g.keys[0]}); };
   const push14=(()=>{ const a=[]; for(let i=13;i>=0;i--) a.push(pushLog[addDays(todayKey,-i)]||0); return a; })();
-  const pushStreak=(()=>{ let s=0,start=pToday>0?0:1; for(let d=start;d<400;d++){ if((pushLog[addDays(todayKey,-d)]||0)>0)s++;else break; } return s; })();
   const pushTotal14=push14.reduce((a,b)=>a+b,0); const pushAvg14=Math.round(pushTotal14/14);
   let goalsHit7=0; for(let i=0;i<7;i++){ (goalsLog[addDays(todayKey,-i)]||[]).forEach(g=>{ if(g.done) goalsHit7++; }); }
   const learned7=recallList.filter(f=>f.addedOn>=addDays(todayKey,-6)).length;
@@ -6786,7 +6856,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const generated=DAILY_CONTENT_KEYS.includes(id), ready=!generated||validDailyTile(id,view[id]);
     const state=generated&&!ready?dailyStateFor(id):null;
     const visualDone=ready&&(!!done||!!manualTileDone[id]);
-    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={page==="library"?libraryCorner:topright} cornerOutside={!!libraryCorner} status={page==="library"&&!onDaily?"Not on Today · use +":generated&&ready?"Saved today":null} statusHelp={page==="library"&&!onDaily?"Use the + button to make this tile visible on Today.":undefined} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state}/>:children}</Tile>;
+    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={page==="library"?libraryCorner:topright} cornerOutside={!!libraryCorner} status={page==="library"&&!onDaily?"Not on Today · use +":generated&&ready?"Saved today":null} statusHelp={page==="library"&&!onDaily?"Use the + button to make this tile visible on Today.":undefined} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state} shared={sharedIssueKeys.has(id)}/>:children}</Tile>;
   };
   const RetryNote=()=>null;
 
@@ -6842,34 +6912,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       <RetryNote tileKey="world"/></>, ()=>toggleRitual("world")),
     recall: T("recall","Recall",!!rToday.recall,null,
       <RecallCard items={recallList} order={order} onSave={saveRecallSchedule} onComplete={()=>setRitual("recall")} onIncomplete={()=>unsetRitual("recall")} />, ()=>{}),
-    weekly: T("weekly","Stats",!!rToday.weekly,null,
-      <div className="wrev">
-        <div className="wrevSection chartSec">
-          <div className="wrevTitle">Push-ups · last 14 days</div>
-          <div className="wrevMeta pushChartLegend"><span><b>{pushTotal14}</b> total</span><span>~{pushAvg14}/day avg</span></div>
-          <PushBars values={push14} />
-          <div className="wrevAxis"><span>2w ago</span><span>1w</span><span>today</span></div>
-        </div>
-        <div className="wrevAch">
-          <div className="achCard achGold"><div className="achN">{ice.perfect}</div><div className="achL">🏆 perfect days</div></div>
-          <div className="achCard"><div className="achN">{goalsHit7}</div><div className="achL">goals · 7d</div></div>
-          <div className="achCard"><div className="achN">{learned7}</div><div className="achL">learned · 7d</div></div>
-          <div className="achCard"><div className="achN">{pushStreak}</div><div className="achL">push-up streak</div></div>
-        </div>
-        <div className="wrevSection habitStatsSection">
-          <div className="wrevRow"><div className="wrevTitle">Habit history</div><div className="wrevMeta">🧊 <b>{ice.available}</b></div></div>
-          <div className="habitHistoryGrid">
-            {habits.map((h,index)=>{ const st=habitStreak(h.id), color=HABIT_STREAK_COLORS[index%HABIT_STREAK_COLORS.length], history=Array.from({length:28},(_,i)=>addDays(todayKey,i-27)); return <div key={h.id} className="habitHistoryCard" style={{"--habit-color":color}}>
-              <div className="habitHistoryHead"><span className="habitHistoryName" title={h.name}>{h.name}</span><span className="habitHistoryStreak">{st} day{st===1?"":"s"}</span><button className="iceBtn" title="Cover one missed day" onClick={e=>{e.stopPropagation();coverGap(h.id);}}>🧊</button></div>
-              <div className="habitSquares" aria-label={`${h.name}: ${st} day streak`}>{history.map(day=>{ const done=!!(habitLog[day]&&habitLog[day][h.id]), frozen=(freezes[h.id]||[]).includes(day); return <span key={day} className={`habitSquare${done?" done":""}${frozen?" frozen":""}`} title={`${day}: ${done?"completed":frozen?"covered":"not completed"}`}/>; })}</div>
-            </div>; })}
-            {[{id:"breathing",label:"Breathing",emoji:"🌬️",color:COL.breathing.v}].map(r=>{ const st=streakOf(ritualLog,r.id), history=Array.from({length:28},(_,i)=>addDays(todayKey,i-27)); return <div key={r.id} className="habitHistoryCard" style={{"--habit-color":r.color}}>
-              <div className="habitHistoryHead"><span className="habitHistoryName" title={r.label}>{r.emoji} {r.label}</span><span className="habitHistoryStreak">{st} day{st===1?"":"s"}</span></div>
-              <div className="habitSquares" aria-label={`${r.label}: ${st} day streak`}>{history.map(day=>{ const done=!!(ritualLog[day]&&ritualLog[day][r.id]); return <span key={day} className={`habitSquare${done?" done":""}`} title={`${day}: ${done?"completed":"not completed"}`}/>; })}</div>
-            </div>; })}
-          </div>
-        </div>
-      </div>, ()=>toggleRitual("weekly")),
     birthdays: T("birthdays","Birthdays",false,null,
       <BirthdaysCard birthdays={birthdays} today={todayBdays}
         onAdd={b=>persistBirthdays([...birthdays,{id:uid(),...b}])}
@@ -6917,7 +6959,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       <PeopleMetCard people={people} onAdd={p=>persistPeople([...people,{id:uid(),date:todayKey,...p}])} onRemove={id=>persistPeople(people.filter(p=>p.id!==id))} />),
   };
 
-  const settingsDirty=(nameField.trim()||"Fefe")!==profileName||usernameField.trim()!==load("profileUsername","")||keyField.trim()!==getKey()||garminKeyField.trim()!==load("garminKey","")||backgroundTheme!==load("backgroundTheme","weave")||JSON.stringify(locationProfile)!==JSON.stringify(getLocationProfile());
   const libraryIds=order.filter(id=>widgets[id]&&matchesLibraryWidget(id,widgets[id].props.label,libraryQuery,libraryCategory));
   const libraryResting=libraryIds.filter(id=>!activeNow.has(id));
   const libraryActive=libraryIds.filter(id=>activeNow.has(id));
@@ -6955,7 +6996,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       </nav>
 
       <main id="main-content" className="pageContent" tabIndex="-1">
-      {page!=="dashboard"&&<header className="dashboardHero">
+      {page==="library"&&<header className="dashboardHero">
         <div className="heroCopy">
           {page==="dashboard"&&<div className="heroEyebrow">{displayDateLabel}</div>}
           <h1>{page==="library"?"Library":page==="settings"?"Settings":`${greeting}, ${profileName}`}</h1>
@@ -6969,85 +7010,97 @@ function App({forceSignIn=false,initialAuthMode="login"}){
           <div className="metric"><span className="heroClock">{displayClock}</span><span className="metricLabel">{locationProfile.name}</span></div>
         </div>
       </header>}
-      {page==="dashboard"&&expectedGenKeys.length>0&&!contentReady&&<div className={"dailyMeter"+(contentReady?" isComplete":"")} title="Saved content, answers and streaks stay put. Loading only fills gaps. New content arrives after 1am." aria-label={`Today’s content: ${readyGenCount} of ${expectedGenKeys.length} tiles in`}>
+      {page==="dashboard"&&todayIssueGroups.filter(g=>g.keys.length>1).map(g=><div key={g.title} className="dayIssue" role="status" title={g.detail||undefined}>
+        <span className="dayIssueDot" aria-hidden="true"/><b>{g.title}</b><span className="dayIssueTiles">{g.keys.length} tiles</span>
+        {g.action&&<button type="button" disabled={genBusy||genCfgBusy} onClick={()=>runIssueGroup(g)}>{g.action}</button>}
+      </div>)}
+      {page==="dashboard"&&expectedGenKeys.length>0&&!contentReady&&!todayIssueGroups.some(g=>g.keys.length>1)&&<div className={"dailyMeter"+(contentReady?" isComplete":"")} title="Saved content, answers and streaks stay put. Loading only fills gaps. New content arrives after 1am." aria-label={`Today’s content: ${readyGenCount} of ${expectedGenKeys.length} tiles in`}>
         <span className="dailyMeterDots" aria-hidden="true">{expectedGenKeys.map(key=><span key={key} className={"dailyMeterDot"+(validDailyTile(key,view[key])?" on":"")} title={DAILY_TILE_LABELS[key]||key}/>)}</span>
         <span className="dailyMeterText">{contentReady?"All in":`${readyGenCount} of ${expectedGenKeys.length} in`}</span>
       </div>}
 
-      {page==="settings"&&(
-        <div className="settings">
-          <div className="settingsGrid">
-            <section className="settingsCard">
-              <h2>Profile</h2>
-              <div className="accountFields">
-                <div className="accountField"><label htmlFor="profile-name">Display name</label><input id="profile-name" className="sinput" autoComplete="name" value={nameField} onChange={e=>setNameField(e.target.value)}/></div>
-                <div className="accountField"><label htmlFor="profile-username">Username</label><input id="profile-username" className="sinput" autoComplete="username" value={usernameField} onChange={e=>setUsernameField(e.target.value)}/></div>
-                <div className="accountField"><label htmlFor="profile-email">Email</label><input id="profile-email" className="sinput" type="email" value={accountEmail} readOnly/></div>
-              </div>
-              <details className="settingsDetails"><summary>Change password</summary>
-                <label className="lab" htmlFor="account-new-password">New password</label>
-                <div className="srow"><input id="account-new-password" className="sinput" type="password" autoComplete="new-password" aria-describedby="new-password-help" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><button className="ghostbtn" onClick={changePassword}>Update password</button></div>
-                <p id="new-password-help" className="hint" style={{marginTop:8}}>At least 8 characters.</p>
-              </details>
-              {accountSignedIn&&<div className="settingsActions"><button className="ghostbtn" onClick={disconnectAccount}>Sign out</button></div>}
-            </section>
-            <section className="settingsCard">
-              <h2>Appearance</h2>
-              <label className="lab" htmlFor="device-display">Display size · this device</label>
-              <select id="device-display" className="sinput" value={deviceDisplay} onChange={event=>setDeviceDisplay(event.target.value)}><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="roomy">Large</option></select>
-              <p className="hint">Applies immediately on this device. Browser zoom still works.</p>
-              <label className="lab" htmlFor="background-theme">Background</label>
-              <select id="background-theme" className="sinput" value={backgroundTheme} onChange={e=>setBackgroundTheme(e.target.value)}>
-                <option value="weave">Woven white</option><option value="neutral">Neutral grey</option><option value="paper">Warm paper</option><option value="graphite">Soft graphite</option><option value="atmospheric">Soft colour wash</option><option value="aurora">Aurora</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option>
-              </select>
-              <p style={{marginTop:10}}>Preview a background here, then save your choice.</p>
-            </section>
-            <section className="settingsCard" id="daily-content" tabIndex="-1">
-              <h2>Daily content</h2>
-              <p>Choose which shared tiles get daily content. Saved content stays for the whole day; applying preferences only fills missing tiles. Add tiles to Today in the Library.</p>
-              <div className="genTileList">{SHARED_AI_TILES.map(([id,label])=><label key={id} className={"genTileRow"+(genEnabled(id)?" on":"")}><input id={"daily-enabled-"+id} type="checkbox" checked={genEnabled(id)} onChange={()=>toggleGenTile(id)}/><span>{label}</span></label>)}</div>
-              <div className="settingsActions"><button type="button" className="ghostbtn" onClick={applyGenNow} disabled={genCfgBusy}>{genCfgBusy?"Applying…":"Apply preferences"}</button><button type="button" className="linklike" onClick={verifyGenConfig}>Check connection</button></div>
-              <p role="status" aria-live="polite" style={{marginTop:10}}>{genCfgStatus||"These preferences save separately from your profile."}</p>
-              <details className="settingsHelp" open={showServiceSetup} onToggle={event=>setShowServiceSetup(event.currentTarget.open)}><summary>Service connection setup</summary><p>Shared daily tiles need the service’s Claude key and its daily-save coordinator. A personal key powers Study, Memory filing and Philosophy replies.</p><p>The app owner can <a href="https://github.com/ferreolv/the_dashboard/blob/main/worker/README-deploy.md" target="_blank" rel="noreferrer">follow the worker deployment guide</a> to connect the coordinator and service key. Today’s saved tiles are kept.</p></details>
-            </section>
-            <section className="settingsCard">
-              <h2>API keys</h2>
-              <p>Your Claude key is needed for Study, Memory filing and Philosophy replies. Shared daily tiles use the service key; Weather needs no key.</p>
-              <label className="lab" htmlFor="claude-key">Claude API key</label><input id="claude-key" className="sinput" type="password" autoComplete="off" spellCheck="false" placeholder="Paste your API key" value={keyField} onChange={e=>setKeyField(e.target.value)}/>
-              <label className="lab" htmlFor="garmin-key">Garmin Connect key</label><input id="garmin-key" className="sinput" type="password" autoComplete="off" spellCheck="false" placeholder="Optional" value={garminKeyField} onChange={e=>setGarminKeyField(e.target.value)}/>
-            </section>
-            <section className="settingsCard">
-              <h2>Location</h2>
-              <p>For your clock and weather.</p>
-              <div className="locationBadge">{locationProfile.name}{locationProfile.region?` · ${locationProfile.region}`:""} · {locationProfile.country}</div>
-              <form onSubmit={e=>{e.preventDefault();findLocations();}}><label className="lab" htmlFor="location-search">Find a city</label><div className="srow"><input id="location-search" className="sinput" placeholder="City name" aria-describedby="location-feedback" value={locationQuery} onChange={e=>setLocationQuery(e.target.value)}/><button type="submit" className="ghostbtn" disabled={locationBusy}>{locationBusy?"Searching…":"Search"}</button></div></form>
-              <p id="location-feedback" role="status" aria-live="polite" style={{marginTop:8}}>{locationFeedback}</p>
-              {!!locationMatches.length&&<div className="placeResults">{locationMatches.map((place,i)=><button key={`${place.name}-${i}`} className="placeOption" onClick={()=>pickLocation(place)}><b>{place.name}{place.region?`, ${place.region}`:""}</b><span>{place.country} · {place.timezone}</span></button>)}</div>}
-            </section>
-            <section className="settingsCard">
-              <h2>Health</h2>
-              <p>Connect Garmin to bring in your daily health summary.</p>
-              {healthToken?<><label className="lab" htmlFor="health-token">Connected token</label><input id="health-token" className="sinput" type="password" autoComplete="off" readOnly value={healthToken} onFocus={e=>e.target.select()}/><div className="settingsActions"><button className="ghostbtn" onClick={syncHealthNow} disabled={healthBusy}>{healthBusy?"Syncing…":"Sync now"}</button><button className="linklike" onClick={disableHealthToken}>Disconnect</button></div></>:<><label className="lab" htmlFor="health-token">Garmin sync token</label><input id="health-token" className="sinput" type="password" autoComplete="off" placeholder="Token from your Garmin setup" value={healthTokenField} onChange={e=>setHealthTokenField(e.target.value)}/><div className="settingsActions"><button className="ghostbtn" onClick={connectHealthToken} disabled={healthBusy}>{healthBusy?"Connecting…":"Connect Garmin"}</button></div></>}
-              <div className="settingsActions"><button className="ghostbtn" onClick={importHealthJson}>Import Health JSON</button></div>
-              <button className="linklike" style={{marginTop:14}} aria-expanded={showHealthHelp} aria-controls="health-setup-help" onClick={()=>setShowHealthHelp(v=>!v)}>{showHealthHelp?"Hide setup guide":"Show setup guide"}</button>
-              {showHealthHelp&&<div className="settingsHelp" id="health-setup-help"><ol className="settingsList"><li>Choose a token of at least 8 characters and enter it above.</li><li>Save the same token and your Garmin credentials as secrets for scripts/garmin_to_dashboard.py.</li><li>Run the included GitHub Action on a schedule. Your dashboard checks for new data when it opens.</li></ol><p>An iOS Shortcut can also export Apple Health summaries as JSON.</p></div>}
-            </section>
-            <section className="settingsCard">
-              <h2>Birthdays</h2>
-              <p>Import birthdays from your contacts.</p>
-              <div className="settingsActions"><button className="ghostbtn" onClick={()=>{const input=document.createElement('input');input.type='file';input.accept='.vcf,.vcard,text/vcard,text/x-vcard,text/directory,*/*';input.onchange=()=>{const file=input.files&&input.files[0];if(file)importVcf(file);};input.click();}}>Import contacts</button><button className="linklike" aria-expanded={showBirthdayHelp} aria-controls="birthday-import-help" onClick={()=>setShowBirthdayHelp(v=>!v)}>{showBirthdayHelp?"Hide guide":"Show guide"}</button></div>
-              {showBirthdayHelp&&<div className="settingsHelp" id="birthday-import-help"><ol className="settingsList"><li>Check that your contacts have birthdays saved.</li><li>Export your contacts as a vCard (.vcf) file.</li><li>Choose Import contacts and select the file.</li></ol></div>}
-            </section>
-            <section className="settingsCard">
-              <h2>Backup &amp; restore</h2>
-              <p>Keep a copy of your dashboard data.</p>
-              <div className="settingsActions"><button className="ghostbtn" onClick={exportBackup}>Download backup</button><button className="ghostbtn" onClick={importBackup}>Restore backup</button></div>
-              <details className="settingsDetails"><summary>Delete account</summary><p>This permanently removes your account and its cloud data.</p><button className="link dangerLink" onClick={deleteAccount} disabled={deleteBusy}>{deleteBusy?"Deleting…":"Delete account"}</button></details>
-            </section>
+      {page==="settings"&&(()=>{
+        const current=SETTINGS_SECTIONS.find(x=>x.id===settingsSection)||SETTINGS_SECTIONS[0];
+        const serviceState={checking:["Checking…",""],connected:["Connected","ok"],update:["Needs an update","warn"],unreachable:["Unreachable","bad"]}[genCfgStatus]||["Not checked",""];
+        const importContacts=()=>{const input=document.createElement("input");input.type="file";input.accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory,*/*";input.onchange=()=>{const file=input.files&&input.files[0];if(file)importVcf(file);};input.click();};
+        const panes={
+          account:<>
+            <SetGroup>
+              <SetRow label="Name" htmlFor="profile-name"><input id="profile-name" className="setInput" autoComplete="name" value={nameField} onChange={e=>setNameField(e.target.value)} onBlur={commitProfile} onKeyDown={enterCommits}/></SetRow>
+              <SetRow label="Username" htmlFor="profile-username"><input id="profile-username" className="setInput" autoComplete="username" placeholder="Optional" value={usernameField} onChange={e=>setUsernameField(e.target.value)} onBlur={commitProfile} onKeyDown={enterCommits}/></SetRow>
+              <SetRow label="Email"><span className="setValue">{accountEmail||"—"}</span></SetRow>
+            </SetGroup>
+            <SetGroup>
+              {pwOpen?<SetRow label="New password" htmlFor="account-new-password"><input id="account-new-password" className="setInput" type="password" autoComplete="new-password" placeholder="8+ characters" autoFocus value={newPassword} onChange={e=>setNewPassword(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter"){ e.preventDefault(); changePassword(); } else if(e.key==="Escape"){ e.stopPropagation(); setPwOpen(false); setNewPassword(""); } }}/><button type="button" className="setBtn" disabled={newPassword.length<8} onClick={changePassword}>Save</button></SetRow>
+                :<SetAction onClick={()=>setPwOpen(true)}>Change password</SetAction>}
+              {accountSignedIn&&<SetAction onClick={disconnectAccount}>Sign out</SetAction>}
+            </SetGroup>
+            <SetGroup><SetAction danger onClick={deleteAccount} disabled={deleteBusy}>{deleteBusy?"Deleting…":"Delete account"}</SetAction></SetGroup>
+          </>,
+          appearance:<SetGroup>
+            <SetRow label="Background" htmlFor="background-theme"><select id="background-theme" className="setSelect" value={backgroundTheme} onChange={e=>pickBackground(e.target.value)}>
+              <option value="weave">Woven white</option><option value="neutral">Neutral grey</option><option value="paper">Warm paper</option><option value="graphite">Soft graphite</option><option value="atmospheric">Colour wash</option><option value="aurora">Aurora</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option>
+            </select></SetRow>
+            <SetRow label="Display size" sub="This device" htmlFor="device-display"><select id="device-display" className="setSelect" value={deviceDisplay} onChange={e=>setDeviceDisplay(e.target.value)}><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="roomy">Large</option></select></SetRow>
+          </SetGroup>,
+          location:<>
+            <SetGroup>
+              <SetRow label={locationProfile.name} sub={[locationProfile.region,locationProfile.country].filter(Boolean).join(" · ")}><span className="setValue">{displayClock}</span></SetRow>
+            </SetGroup>
+            <SetGroup foot={locationFeedback||null}>
+              <form className="setRow setSearch" role="search" onSubmit={e=>{e.preventDefault();findLocations();}}>
+                <input id="location-search" className="setInput" type="search" aria-label="Find a city" placeholder="Find a city" value={locationQuery} onChange={e=>setLocationQuery(e.target.value)}/>
+                <button type="submit" className="setBtn" disabled={locationBusy||!locationQuery.trim()}>{locationBusy?"…":"Search"}</button>
+              </form>
+              {locationMatches.map((place,i)=><SetAction key={`${place.name}-${i}`} sub={`${place.country} · ${place.timezone}`} onClick={()=>pickLocation(place)}>{place.name}{place.region?`, ${place.region}`:""}</SetAction>)}
+            </SetGroup>
+          </>,
+          daily:<>
+            <SetGroup foot={genSave==="saving"?"Saving…":genSave==="unsaved"?"Not saved. Check the connection and switch again.":null}>
+              {SHARED_AI_TILES.map(([id,label])=><SetRow key={id} label={label} htmlFor={"daily-enabled-"+id}><SetSwitch id={"daily-enabled-"+id} label={label} checked={genEnabled(id)} onChange={()=>toggleGenTile(id)}/></SetRow>)}
+            </SetGroup>
+            <SetGroup>
+              <SetRow label="Daily service" sub={serviceState[0]}><span className={"setDot "+serviceState[1]} aria-hidden="true"/><button type="button" className="setBtn quiet" disabled={genCfgStatus==="checking"} onClick={()=>verifyGenConfig()}>Check</button></SetRow>
+              {(genCfgStatus==="update"||genCfgStatus==="unreachable")&&<a className="setRow setAction" href="https://github.com/ferreolv/the_dashboard/blob/main/worker/README-deploy.md" target="_blank" rel="noreferrer"><span className="setRowText"><span>Setup guide</span></span></a>}
+            </SetGroup>
+          </>,
+          connections:<>
+            <SetGroup label="Claude">
+              <SetRow label="API key" sub="Study, Memory, Philosophy" htmlFor="claude-key"><input id="claude-key" className="setInput" type="password" autoComplete="off" spellCheck="false" placeholder="sk-ant-…" value={keyField} onChange={e=>setKeyField(e.target.value)} onBlur={commitKey} onKeyDown={enterCommits}/></SetRow>
+            </SetGroup>
+            <SetGroup label="Garmin" foot={healthToken?null:<details className="setHelp"><summary>How it works</summary><ol><li>Pick a token (8+ characters) and enter it here.</li><li>Give the same token and your Garmin login to <code>scripts/garmin_to_dashboard.py</code>.</li><li>Run its GitHub Action on a schedule.</li></ol></details>}>
+              {healthToken?<>
+                <SetRow label="Health sync" sub="Connected"><button type="button" className="setBtn" onClick={syncHealthNow} disabled={healthBusy}>{healthBusy?"Syncing…":"Sync now"}</button></SetRow>
+                <SetAction danger onClick={disableHealthToken}>Disconnect</SetAction>
+              </>:<SetRow label="Sync token" htmlFor="health-token"><input id="health-token" className="setInput" type="password" autoComplete="off" placeholder="Token" value={healthTokenField} onChange={e=>setHealthTokenField(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter"){ e.preventDefault(); connectHealthToken(); } }}/><button type="button" className="setBtn" onClick={connectHealthToken} disabled={healthBusy||!healthTokenField.trim()}>{healthBusy?"…":"Connect"}</button></SetRow>}
+            </SetGroup>
+          </>,
+          data:<>
+            <SetGroup label="Backup">
+              <SetAction onClick={exportBackup}>Download a backup</SetAction>
+              <SetAction onClick={importBackup}>Restore a backup</SetAction>
+            </SetGroup>
+            <SetGroup label="Import">
+              <SetAction sub="Contacts file (.vcf)" onClick={importContacts}>Birthdays</SetAction>
+              <SetAction sub="JSON file" onClick={importHealthJson}>Health data</SetAction>
+            </SetGroup>
+            <SetGroup><SetAction onClick={resetLayout}>Reset the tile layout</SetAction></SetGroup>
+          </>
+        };
+        return <div className={"setPage"+(settingsSection?" inSection":"")}>
+          <nav className="setNav" aria-label="Settings sections">
+            <h1 className="setTitle">Settings</h1>
+            <div className="setNavList">{SETTINGS_SECTIONS.map(x=><button key={x.id} type="button" className={"setNavItem"+(x.id===current.id?" on":"")} aria-current={x.id===current.id?"page":undefined} onClick={()=>setSettingsSection(x.id)}>
+              <span className="setNavIcon" style={{"--c":x.color}}><SetIcon name={x.icon}/></span><span className="setNavLabel">{x.label}</span><SetIcon name="chevron"/>
+            </button>)}</div>
+          </nav>
+          <div className="setPane" key={current.id}>
+            <button type="button" className="setBack" onClick={()=>setSettingsSection("")}><SetIcon name="back"/>Settings</button>
+            <h2 className="setPaneTitle">{current.label}</h2>
+            {panes[current.id]}
           </div>
-          <div className="settingsSaveBar"><span className="saveState" role="status" aria-live="polite">{settingsDirty?"You have unsaved changes":"All changes saved"}</span><button className="ghostbtn" onClick={resetLayout}>Reset layout</button><button className="savebtn" onClick={saveSettings} disabled={!settingsDirty}>Save changes</button></div>
-        </div>
-      )}
+        </div>;
+      })()}
 
 
       {page==="settings" ? null : page==="library" ? (
@@ -7084,10 +7137,14 @@ function App({forceSignIn=false,initialAuthMode="login"}){
 
       </main>
       {loadProblems&&<DashboardModal label={loadProblems.title} onClose={()=>setLoadProblems(null)} className="ovlcard dailyProblemCard">
-        <button className="dailyProblemClose" aria-label="Close loading message" onClick={()=>setLoadProblems(null)}>×</button>
-        <h2>{loadProblems.title}</h2><p className="dailyProblemIntro">Your saved tiles, answers and streaks are kept.</p>
-        <ul className="dailyProblemList">{loadProblems.issues.map(issue=><li key={issue.key+":"+issue.state}><span className="dailyProblemTile">{DAILY_TILE_LABELS[issue.key]||issue.key}</span><h3>{issue.title}</h3><p>{issue.detail}</p>{issue.action&&<button className="ghostbtn" onClick={()=>handleDailyIssue(issue)} disabled={genBusy||genCfgBusy}>{issue.action}</button>}</li>)}</ul>
-        <div className="dailyProblemFooter">{loadProblems.issues.some(issue=>ALL_GEN_KEYS.includes(issue.key)&&issue.state!=="disabled"&&issue.state!=="browser_lock_unavailable")&&<button className="ghostbtn" disabled={genBusy||genCfgBusy} onClick={()=>{const keys=loadProblems.issues.filter(issue=>ALL_GEN_KEYS.includes(issue.key)).map(issue=>issue.key);setLoadProblems(null);runGen(keys);}}>Check again</button>}<button className="savebtn" onClick={()=>setLoadProblems(null)}>Got it</button></div>
+        <button className="dailyProblemClose" aria-label="Close" onClick={()=>setLoadProblems(null)}>×</button>
+        <h2>{loadProblems.title}</h2>
+        <ul className="dailyProblemList">{groupDailyIssues(loadProblems.issues).map(g=><li key={g.keys.join()+g.state}>
+          <span className="dailyProblemTile">{g.keys.map(k=>DAILY_TILE_LABELS[k]||k).join(" · ")}</span>
+          <h3>{g.title}</h3>{g.detail&&<p>{g.detail}</p>}
+          {g.action&&<button className="ghostbtn" onClick={()=>{setLoadProblems(null);runIssueGroup(g);}} disabled={genBusy||genCfgBusy}>{g.action}</button>}
+        </li>)}</ul>
+        <div className="dailyProblemFooter"><button className="savebtn" onClick={()=>setLoadProblems(null)}>OK</button></div>
       </DashboardModal>}
       {notice&&<div className="dashboardNotice" role="status" aria-live="polite"><span>{notice.message}</span>{notice.action&&<button onClick={notice.action}>{notice.actionLabel}</button>}</div>}
 
