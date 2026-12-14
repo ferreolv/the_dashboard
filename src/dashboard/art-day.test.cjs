@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8'
 const start = html.indexOf('/* ART_DAY_START */'), end = html.indexOf('/* ART_DAY_END */');
 assert.ok(start >= 0 && end > start, 'the art helpers must be extractable');
 const context = vm.createContext({ fetch: () => { throw new Error('no network in tests'); } });
-vm.runInContext(html.slice(start, end) + ';this.api={fetchArtOfDay,artFromHit,artHash,artDayNumber,ART_SEARCHES};', context);
-const { fetchArtOfDay, artFromHit } = context.api;
+vm.runInContext(html.slice(start, end) + ';this.api={fetchArtOfDay,artFromHit,artHash,artDayNumber,ART_SEARCHES,artShortMeta};', context);
+const { fetchArtOfDay, artFromHit, artShortMeta } = context.api;
 const plain = v => JSON.parse(JSON.stringify(v));
 
 const hit = n => ({ id: n, title: `Work ${n}`, artist_title: 'Claude Monet', artist_display: 'Claude Monet\nFrench, 1840–1926', date_display: '1906', image_id: `img-${n}`,
@@ -30,7 +30,8 @@ test('a hit becomes a framed work: image sizes, label, a short note, the museum 
   assert.equal(art.artistLine, 'Claude Monet · French, 1840–1926');
   assert.equal(art.ratio, 1.5);
   assert.equal(art.about, 'Monet painted his pond again and again. He did so for decades. Late works blur.');
-  assert.equal(art.dimensions, '89.9 × 94.1 cm (35 3/8 × 37 1/16 in.)');
+  assert.equal(art.dimensions, undefined, 'sizes are not kept');
+  assert.equal(artShortMeta(art), '1906 · Oil on canvas');
   assert.equal(art.url, 'https://www.artic.edu/artworks/7');
   assert.equal(artFromHit({ ...hit(1), image_id: null }), null, 'no image, no work');
   assert.equal(artFromHit({ ...hit(1), is_public_domain: false }), null, 'only public domain');
@@ -83,4 +84,11 @@ test('the name shown after the guess gives the century of the work', () => {
   assert.equal(ctx.c('50 BCE'), '1st century BC');
   assert.equal(ctx.c('1211'), '13th century');
   assert.equal(ctx.c(''), '');
+});
+
+test('the label line is only when and what, each kept to its first short phrase', () => {
+  assert.equal(artShortMeta({ date: '1847-52', medium: 'Daguerreotype' }), '1847-52 · Daguerreotype');
+  assert.equal(artShortMeta({ date: 'c. 1890, printed 1920', medium: 'Gelatin silver print, from the portfolio Camera Work, volume 3' }), 'c. 1890 · Gelatin silver print');
+  assert.equal(artShortMeta({ date: '1906', medium: 'Oil on canvas; mounted on board with an original carved and gilded frame' }), '1906 · Oil on canvas');
+  assert.equal(artShortMeta({ date: '', medium: 'An extraordinarily long description of a mixed technique without any commas at all' }), '');
 });

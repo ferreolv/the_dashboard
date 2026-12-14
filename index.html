@@ -8350,7 +8350,7 @@ function CountryCard({onNamed}){
 /* ART_DAY_START */
 const ART_API="https://api.artic.edu/api/v1/artworks/search";
 const ART_IIIF="https://www.artic.edu/iiif/2";
-const ART_FIELDS="id,title,artist_display,artist_title,date_display,image_id,thumbnail,medium_display,place_of_origin,short_description,description,dimensions,is_public_domain";
+const ART_FIELDS="id,title,artist_display,artist_title,date_display,image_id,thumbnail,medium_display,place_of_origin,short_description,description,is_public_domain";
 const ART_MAX=1000; // only the first thousand results of a search can be paged to
 const artDayNumber=key=>{ const [y,m,d]=String(key).split("-").map(Number); return Math.floor(Date.UTC(y,m-1,d)/864e5); };
 const artHash=n=>{ let x=Math.imul(n>>>0,2654435761)>>>0; x^=x>>>15; x=Math.imul(x,2246822519)>>>0; x^=x>>>13; return x>>>0; };
@@ -8371,7 +8371,6 @@ const artFromHit=(a,config)=>{
   return {
     id:a.id, title:String(a.title).trim(), artist:String(a.artist_title||lines[0]||"").trim(), artistLine:lines.join(" · "),
     date:String(a.date_display||"").trim(), medium:String(a.medium_display||"").trim(), place:String(a.place_of_origin||"").trim(),
-    dimensions:String(a.dimensions||"").split("\n")[0].trim(),
     about:artFirstSentences(artText(a.short_description)||artText(a.description),3),
     image:`${iiif}/${a.image_id}/full/843,/0/default.jpg`, imageLarge:`${iiif}/${a.image_id}/full/1686,/0/default.jpg`,
     ratio:t.width&&t.height?Math.round(t.width/t.height*1000)/1000:null, lqip:typeof t.lqip==="string"&&t.lqip.startsWith("data:image/")?t.lqip:"", alt:String(t.alt_text||"").trim(),
@@ -8392,6 +8391,10 @@ async function fetchArtOfDay(day,get=url=>fetch(url).then(r=>{ if(!r.ok) throw n
   }
   return null;
 }
+/* The label's one quiet line: when and what, each kept to its first short phrase ("1847–52 ·
+   Daguerreotype"). Sizes, frames and cases never show. */
+const artClause=(text,max)=>{ let t=String(text||"").split(/[;\n]/)[0].trim(); if(t.length>max) t=t.split(",")[0].trim(); return t.length>max?"":t; };
+const artShortMeta=art=>[artClause(String(art&&art.date||"").split(",")[0],24),artClause(art&&art.medium,32)].filter(Boolean).join(" · ");
 /* ART_DAY_END */
 /* "1884–86" → 19th century, "c. 1665" → 17th century, "1st century BCE" stays as written */
 const artCentury=date=>{
@@ -8446,7 +8449,7 @@ function ArtCard({onNamed}){
       <span className="artTitle">{art.title}</span>
       {by&&<span className="artBy">{by}</span>}
       {expanded&&<>
-        {[art.date,art.medium,art.dimensions].filter(Boolean).length>0&&<span className="artMeta">{[art.date,art.medium,art.dimensions].filter(Boolean).join(" · ")}</span>}
+        {artShortMeta(art)&&<span className="artMeta">{artShortMeta(art)}</span>}
         {art.about&&<p className="artAbout">{art.about}</p>}
         <a className="artSource" href={art.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Art Institute of Chicago ↗</a>
       </>}
