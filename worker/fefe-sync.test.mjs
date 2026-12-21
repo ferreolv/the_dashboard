@@ -21,6 +21,8 @@ class Storage {
     else this.values.set(key, structuredClone(value));
   }
   async deleteAll() { this.fault?.("deleteAll"); this.values.clear(); }
+  async delete(key) { this.fault?.("delete", key); return this.values.delete(key); }
+  async list({ prefix = "" } = {}) { this.fault?.("list", prefix); return new Map([...this.values].filter(([key]) => key.startsWith(prefix)).sort(([a], [b]) => a < b ? -1 : 1).map(([key, value]) => [key, structuredClone(value)])); }
 }
 class KV {
   values = new Map();
@@ -573,4 +575,39 @@ test("History still arrives when the model fails: Wikipedia's selection is used"
   const result = await request(env, "/shared");
   assert.equal(result.data.content.history.year, 1863);
   assert.equal(result.data.content.history.period, "Industrial & imperial age");
+});
+
+/* Memory: the knowledge web each person builds by hand, kept per account in its own records. */
+const memId = n => "idea-" + String(n).padStart(4, "0");
+test("memory keeps ideas and plain links per account, and only for a signed-in person", async () => {
+  const { env } = environment();
+  assert.equal((await request(env, "/memory", undefined, false)).code, 401);
+  assert.deepEqual((await request(env, "/memory", undefined, true)).data, { ideas: [], links: [], rev: 0 });
+  const saved = await request(env, "/memory", { ops: [
+    { op: "idea", id: memId(1), text: "  Geography  ", at: 100 },
+    { op: "idea", id: memId(2), text: "The Nile flows north", at: 101 },
+    { op: "link", a: memId(2), b: memId(1), at: 102 },
+    { op: "link", a: memId(1), b: memId(2), at: 103 },
+    { op: "link", a: memId(1), b: memId(9), at: 104 }
+  ] }, true);
+  assert.equal(saved.code, 200); assert.equal(saved.data.rev, 1);
+  const web = (await request(env, "/memory", undefined, true)).data;
+  assert.deepEqual(web.ideas.map(i => [i.id, i.text, i.createdAt]), [[memId(1), "Geography", 100], [memId(2), "The Nile flows north", 101]]);
+  assert.deepEqual(web.links, [{ a: memId(1), b: memId(2), createdAt: 102 }], "one link per pair, none to an idea that does not exist");
+  await request(env, "/memory", { ops: [{ op: "idea", id: memId(1), text: "Geography of Africa", at: 200 }] }, true);
+  const edited = (await request(env, "/memory", undefined, true)).data.ideas.find(i => i.id === memId(1));
+  assert.deepEqual([edited.text, edited.createdAt, edited.updatedAt], ["Geography of Africa", 100, 200]);
+});
+
+test("forgetting an idea removes its links; unlink removes one link; bad changes are refused whole", async () => {
+  const { env } = environment();
+  await request(env, "/memory", { ops: [1, 2, 3].map(n => ({ op: "idea", id: memId(n), text: "Idea " + n, at: n })).concat([{ op: "link", a: memId(1), b: memId(2) }, { op: "link", a: memId(2), b: memId(3) }, { op: "link", a: memId(1), b: memId(3) }]) }, true);
+  await request(env, "/memory", { ops: [{ op: "forget", id: memId(2) }, { op: "unlink", a: memId(3), b: memId(1) }] }, true);
+  const web = (await request(env, "/memory", undefined, true)).data;
+  assert.deepEqual(web.ideas.map(i => i.id), [memId(1), memId(3)]);
+  assert.deepEqual(web.links, []);
+  for (const ops of [[{ op: "idea", id: "x", text: "too short an id" }], [{ op: "idea", id: memId(5), text: "" }], [{ op: "link", a: memId(1), b: memId(1) }], [{ op: "rename" }], [], Array.from({ length: 201 }, (_, i) => ({ op: "forget", id: memId(i) }))])
+    assert.equal((await request(env, "/memory", { ops }, true)).code, 400);
+  assert.equal((await request(env, "/memory", { ops: [{ op: "idea", id: memId(4), text: "x".repeat(401) }] }, true)).code, 400);
+  assert.equal((await request(env, "/memory", undefined, true)).data.ideas.length, 2, "a refused batch changes nothing");
 });

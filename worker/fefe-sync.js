@@ -611,7 +611,7 @@ function dailyFailure(code) {
 }
 function protectedDailyStorage(storage) {
   const guarded = {};
-  for (const method of ["get", "put", "deleteAll"]) {
+  for (const method of ["get", "put", "delete", "list", "deleteAll"]) {
     guarded[method] = async (...args) => {
       try { return await storage[method](...args); }
       catch { throw dailyFailure("server_storage_error"); }
@@ -638,6 +638,26 @@ function sharedResult(date, record, keys, fallback) {
     else status[key] = record.status && record.status[key] || fallback || { state: "missing", message: "Today's content has not loaded yet." };
   });
   return { date, content, status, frozen: true, retryMissingOnly: true };
+}
+/* MEMORY_CORE: the knowledge web each person builds by hand. An idea is a short text in their
+   own words; a link only says "these belong together" (no words, no direction). Every idea and
+   every link is its own small record in the person's account coordinator, so the web can grow
+   for years without touching the dashboard snapshot. Changes are idempotent and applied in order;
+   a link to an idea that no longer exists is skipped, never an error. */
+const MEMORY_ID = /^[A-Za-z0-9_-]{6,40}$/;
+const MEMORY_TEXT_MAX = 400;
+const MEMORY_OPS_MAX = 200;
+function memoryLinkKey(a, b) { return a < b ? a + "~" + b : b + "~" + a; }
+function memoryCleanOp(op) {
+  if (!op || typeof op !== "object") return null;
+  const at = Number.isFinite(Number(op.at)) && Number(op.at) > 0 ? Math.floor(Number(op.at)) : Date.now();
+  if (op.op === "idea") {
+    const text = String(op.text ?? "").replace(/\s+/g, " ").trim();
+    return MEMORY_ID.test(op.id || "") && text && text.length <= MEMORY_TEXT_MAX ? { op: "idea", id: op.id, text, at } : null;
+  }
+  if (op.op === "forget") return MEMORY_ID.test(op.id || "") ? { op: "forget", id: op.id } : null;
+  if (op.op === "link" || op.op === "unlink") return MEMORY_ID.test(op.a || "") && MEMORY_ID.test(op.b || "") && op.a !== op.b ? { op: op.op, a: op.a, b: op.b, at } : null;
+  return null;
 }
 function coordinator(env, name) {
   return env.DAILY_COORDINATOR && env.DAILY_COORDINATOR.get(env.DAILY_COORDINATOR.idFromName(name));
@@ -687,6 +707,7 @@ class DailyCoordinator {
       if (path === "/shared") return await this.shared(body);
       if (path === "/personal") return await this.personal(body);
       if (path === "/account") return await this.account(body);
+      if (path === "/memory") return await this.memory(body);
       if (path === "/delete") { await this.storage.deleteAll(); await this.storage.put("deleted", true); return sharedJson({ ok: true }); }
       if (path === "/activate") { await this.storage.deleteAll(); return sharedJson({ ok: true }); }
       return sharedJson({ error: "Not found" }, 404);
@@ -747,6 +768,37 @@ class DailyCoordinator {
     await env.SYNC.put("shared:" + date, JSON.stringify(record.content)).catch(() => {});
     await env.SYNC.put("shared_history", JSON.stringify(history)).catch(() => {});
     return sharedJson(sharedResult(date, record, active));
+  }
+  /* The memory web: no ops returns the whole web; ops are applied in order, then the new revision. */
+  async memory({ ops }) {
+    if (await this.storage.get("deleted")) return sharedJson({ error: "This account was deleted." }, 403);
+    if (ops !== undefined) {
+      if (!Array.isArray(ops) || !ops.length || ops.length > MEMORY_OPS_MAX) return sharedJson({ error: "Invalid changes." }, 400);
+      const clean = ops.map(memoryCleanOp);
+      if (clean.some(op => !op)) return sharedJson({ error: "Invalid changes." }, 400);
+      for (const op of clean) {
+        if (op.op === "idea") {
+          const key = "mem:i:" + op.id, before = await this.storage.get(key);
+          await this.storage.put(key, { id: op.id, text: op.text, createdAt: before ? before.createdAt : op.at, updatedAt: op.at });
+        } else if (op.op === "forget") {
+          await this.storage.delete("mem:i:" + op.id);
+          const links = await this.storage.list({ prefix: "mem:l:" });
+          for (const [key, link] of links) if (link && (link.a === op.id || link.b === op.id)) await this.storage.delete(key);
+        } else if (op.op === "link") {
+          const key = "mem:l:" + memoryLinkKey(op.a, op.b);
+          if (await this.storage.get(key)) continue;
+          if (!(await this.storage.get("mem:i:" + op.a)) || !(await this.storage.get("mem:i:" + op.b))) continue;
+          const [a, b] = op.a < op.b ? [op.a, op.b] : [op.b, op.a];
+          await this.storage.put(key, { a, b, createdAt: op.at });
+        } else await this.storage.delete("mem:l:" + memoryLinkKey(op.a, op.b));
+      }
+      const rev = (Number(await this.storage.get("mem:rev")) || 0) + 1;
+      await this.storage.put("mem:rev", rev);
+      return sharedJson({ ok: true, rev });
+    }
+    const ideas = [...(await this.storage.list({ prefix: "mem:i:" })).values()];
+    const links = [...(await this.storage.list({ prefix: "mem:l:" })).values()];
+    return sharedJson({ ideas, links, rev: Number(await this.storage.get("mem:rev")) || 0 });
   }
   async account({ email, snapshot }) {
     if (await this.storage.get("deleted")) return sharedJson({ error: "This account was deleted." }, 403);
@@ -883,6 +935,18 @@ var index_default = {
       const stub = coordinator(env, "account:" + account.email);
       if (!stub) return sharedJson({ date: body.date, content: {}, status: { academic: { state: "server_unconfigured", message: "Academic needs the daily-content server update. Your loaded tiles are safe." } } }, 503);
       return stub.fetch("https://daily.internal/personal", { method: "POST", body: JSON.stringify({ date: body.date, key: body.key, apiKey: body.apiKey, course: body.course, avoid: body.avoid, email: account.email }) });
+    }
+    if (url.pathname === "/memory") {
+      const account = await authAccount(env, request); if (account?.unavailable) return account.response; if (!account) return sharedJson({ error: "Not signed in" }, 401);
+      const stub = coordinator(env, "account:" + account.email);
+      if (!stub) return sharedJson({ error: "Memory needs the server update.", code: "server_unconfigured" }, 503);
+      if (request.method === "GET") return stub.fetch("https://daily.internal/memory", { method: "POST", body: "{}" });
+      if (request.method === "POST") {
+        const body = await request.json().catch(() => null);
+        if (!body || !Array.isArray(body.ops)) return sharedJson({ error: "Invalid changes." }, 400);
+        return stub.fetch("https://daily.internal/memory", { method: "POST", body: JSON.stringify({ ops: body.ops }) });
+      }
+      return sharedJson({ error: "Method not allowed" }, 405);
     }
     if (url.pathname === "/account/data") {
       const account = await authAccount(env, request); if (account?.unavailable) return account.response; if (!account) return sharedJson({ error: "Not signed in" }, 401);
