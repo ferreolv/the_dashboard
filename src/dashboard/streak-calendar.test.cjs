@@ -15,7 +15,7 @@ vm.runInContext([
   'const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;',
   'function addDays(key,n){ const [y,m,d]=key.split("-").map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()+n); return dateKey(dt); }',
   html.slice(start, end),
-  'this.api = {addDays, iceUsed, canPlaceIce, calendarRuns, streakFrom};'
+  'this.api = {addDays, iceUsed, canPlaceIce, calendarRuns, streakFrom, keptDay};'
 ].join('\n'), context);
 const api = context.api;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -58,4 +58,14 @@ test('an ice keeps the streak going and counts as part of it', () => {
   assert.equal(streak(k => flames.has(k) || ices.has(k)), 3, 'today may still be pending');
   flames.add(TODAY);
   assert.equal(streak(k => flames.has(k) || ices.has(k)), 4);
+});
+
+test('a kept day needs the minimum done and Recall, never more than the day holds', () => {
+  assert.equal(api.keptDay(3, 10, true, 3), true, 'three of ten keep the day');
+  assert.equal(api.keptDay(2, 10, true, 3), false);
+  assert.equal(api.keptDay(5, 10, false, 3), false, 'Recall on Today must be done');
+  assert.equal(api.keptDay(2, 2, true, 3), true, 'a small day needs all it holds, no more');
+  assert.equal(api.keptDay(0, 0, true, 3), false, 'an empty day keeps nothing');
+  assert.equal(api.keptDay(9, 10, true, 99), false, 'Everything means every one');
+  assert.equal(api.keptDay(10, 10, true, 99), true);
 });
