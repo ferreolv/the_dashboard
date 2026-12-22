@@ -18,7 +18,7 @@ vm.runInContext([
   'function daysBetween(fromKey,toKey){ const [ay,am,ad]=fromKey.split("-").map(Number); const [by,bm,bd]=toKey.split("-").map(Number); return Math.round((new Date(by,bm-1,bd)-new Date(ay,am-1,ad))/86400000); }',
   `const todayKey=${JSON.stringify(DAY)};`,
   html.slice(start, end),
-  'this.api = {recallPickRow, addDays, scheduleRecall, validCloze, clozeSentences, clozeParts, clozeFor, wordCardOf, upgradeWordCard, recallSourceOf, buildRecallSession, recallRowOrder, recallFrontier, recallSessionDone, recallSessionSize, recallOpenRow, recallStateBefore, gradeRecallEntry, recallEntryKey};'
+  'this.api = {RECALL_DAILY_MAX, recallPickRow, addDays, scheduleRecall, validCloze, clozeSentences, clozeParts, clozeFor, wordCardOf, upgradeWordCard, recallSourceOf, buildRecallSession, recallRowOrder, recallFrontier, recallSessionDone, recallSessionSize, recallOpenRow, recallStateBefore, gradeRecallEntry, recallEntryKey};'
 ].join('\n'), context);
 const api = context.api;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -59,14 +59,28 @@ test('older Word cards become fill-in-the-blank cards with their schedule intact
 
 test('every due card is in the session, one row per tile, most overdue first', () => {
   const list = [];
-  for (let i = 0; i < 30; i++) list.push(card('w' + i, 'word', api.addDays(DAY, -(i % 5))));
+  for (let i = 0; i < 20; i++) list.push(card('w' + i, 'word', api.addDays(DAY, -(i % 5))));
   list.push(card('s1', 'spanish', DAY), card('k1', 'lesson', api.addDays(DAY, -2)), card('later', 'german', api.addDays(DAY, 1)), { ...card('new', 'word', DAY), addedOn: DAY });
   const session = api.buildRecallSession(list, DAY, null);
-  assert.equal(api.recallSessionSize(session), 32, 'no cap; not-yet-due and added-today cards stay out');
+  assert.equal(api.recallSessionSize(session), 22, 'not-yet-due and added-today cards stay out');
   assert.deepEqual(Object.keys(session.rows).sort(), ['lesson', 'spanish', 'word']);
   const reviewDates = plain(session.rows.word.map(e => list.find(x => x.id === e.id).nextReview));
   assert.deepEqual(reviewDates, [...reviewDates].sort(), 'most overdue first');
   assert.deepEqual(plain(api.recallRowOrder(session, ['spanish', 'goals', 'word', 'worth'])), ['spanish', 'word', 'lesson'], 'rows follow the tiles on the dashboard');
+});
+
+test('a day holds at most the daily limit, most overdue first; the rest wait for the next days', () => {
+  const list = [];
+  for (let i = 0; i < 40; i++) list.push(card('w' + i, 'word', api.addDays(DAY, -(i % 10))));
+  list.push(card('s1', 'spanish', DAY), card('old', 'lesson', api.addDays(DAY, -30)));
+  const session = api.buildRecallSession(list, DAY, null);
+  assert.equal(api.recallSessionSize(session), api.RECALL_DAILY_MAX, 'a comeback is an ordinary day');
+  assert.ok(session.rows.lesson.some(e => e.id === 'old'), 'the most overdue card is in');
+  assert.ok(!(session.rows.spanish || []).length, 'a card due only today waits');
+  const kept = api.buildRecallSession(list, DAY, session);
+  assert.equal(api.recallSessionSize(kept), api.RECALL_DAILY_MAX, 'a reload keeps the same day');
+  const tomorrow = api.buildRecallSession(list, api.addDays(DAY, 1), session);
+  assert.equal(api.recallSessionSize(tomorrow), api.RECALL_DAILY_MAX, 'the next day takes the next cards');
 });
 
 test('Again brings a card back at the end of its row; changing an earlier grade replays the card', () => {
