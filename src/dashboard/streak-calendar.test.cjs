@@ -15,7 +15,7 @@ vm.runInContext([
   'const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;',
   'function addDays(key,n){ const [y,m,d]=key.split("-").map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()+n); return dateKey(dt); }',
   html.slice(start, end),
-  'this.api = {addDays, iceUsed, canPlaceIce, calendarRuns, streakFrom, keptDay};'
+  'this.api = {addDays, iceUsed, canPlaceIce, calendarRuns, streakFrom, keptDay, drawKnowledge, runFrom, KNOWLEDGE_TILES};'
 ].join('\n'), context);
 const api = context.api;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -60,12 +60,39 @@ test('an ice keeps the streak going and counts as part of it', () => {
   assert.equal(streak(k => flames.has(k) || ices.has(k)), 4);
 });
 
-test('a kept day needs the minimum done and Recall, never more than the day holds', () => {
-  assert.equal(api.keptDay(3, 10, true, 3), true, 'three of ten keep the day');
-  assert.equal(api.keptDay(2, 10, true, 3), false);
-  assert.equal(api.keptDay(5, 10, false, 3), false, 'Recall on Today must be done');
-  assert.equal(api.keptDay(2, 2, true, 3), true, 'a small day needs all it holds, no more');
-  assert.equal(api.keptDay(0, 0, true, 3), false, 'an empty day keeps nothing');
-  assert.equal(api.keptDay(9, 10, true, 99), false, 'Everything means every one');
-  assert.equal(api.keptDay(10, 10, true, 99), true);
+
+test('a kept day needs the day\'s knowledge and Recall', () => {
+  assert.equal(api.keptDay(3, 3, true, 3), true, 'all three drawn');
+  assert.equal(api.keptDay(2, 3, true, 3), false);
+  assert.equal(api.keptDay(3, 3, false, 3), false, 'Recall on Today must be done');
+  assert.equal(api.keptDay(3, 8, true, 3), true, 'before the draw: any three of the knowledge');
+  assert.equal(api.keptDay(0, 0, true, 3), false, 'no knowledge keeps nothing');
+});
+
+test('the draw: N a day, random but fair, stable through the day', () => {
+  const pool = [...api.KNOWLEDGE_TILES], draws = {};
+  const first = api.drawKnowledge(TODAY, pool, 3, draws);
+  assert.equal(first.length, 3);
+  assert.equal(new Set(first).size, 3, 'no tile twice');
+  assert.deepEqual([...api.drawKnowledge(TODAY, pool, 3, draws)], [...first], 'the same inputs give the same day');
+  draws[TODAY] = first;
+  assert.deepEqual([...api.drawKnowledge(TODAY, pool, 5, draws)].slice(0, 3), [...first], 'more places keep what was drawn');
+  const fewer = api.drawKnowledge(TODAY, pool, 2, draws, id => id === first[2]);
+  assert.ok(fewer.includes(first[2]), 'fewer places keep a done one');
+  assert.equal(api.drawKnowledge(TODAY, pool, 99, draws).length, pool.length, 'never more than you keep');
+  assert.equal(api.drawKnowledge(TODAY, [], 3, draws).length, 0);
+  const seen = {}, log = {};
+  for (let d = 0; d < 44; d++) { const k = api.addDays(TODAY, d); log[k] = api.drawKnowledge(k, pool, 3, log); log[k].forEach(id => { seen[id] = (seen[id] || 0) + 1; }); }
+  assert.equal(Object.keys(seen).length, pool.length, 'every tile comes up');
+  assert.ok(Math.max(...Object.values(seen)) - Math.min(...Object.values(seen)) <= 4, 'and about as often as the others');
+  const days = Object.keys(log).sort();
+  assert.ok(days.some((k, i) => i > 0 && log[k].join() !== log[days[i - 1]].join()), 'days differ');
+});
+
+test('a tile\'s run skips the days it was not drawn', () => {
+  const done = new Set([api.addDays(TODAY, -1), api.addDays(TODAY, -4)]), off = new Set([api.addDays(TODAY, -2), api.addDays(TODAY, -3)]);
+  const run = api.runFrom(k => done.has(k), k => !off.has(k), TODAY, api.addDays(TODAY, -30), api.addDays);
+  assert.equal(run, 2, 'today pending, two off days skipped');
+  off.delete(api.addDays(TODAY, -3));
+  assert.equal(api.runFrom(k => done.has(k), k => !off.has(k), TODAY, api.addDays(TODAY, -30), api.addDays), 1, 'a missed drawn day breaks it');
 });

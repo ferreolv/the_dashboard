@@ -2646,6 +2646,7 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 .insCell.frozen::before{background:linear-gradient(145deg,#d6f2ff,#7cc9f2)}
 .insCell.pending::before{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
 .insCell.future::before{background:rgba(40,52,64,.05)}
+.insCell.off::before{opacity:0}
 .insCell.joinL::after,.insCell.joinR::after{content:"";position:absolute;top:50%;height:5px;margin-top:-2.5px;background:var(--c);z-index:0}
 .insCell.joinL::after{left:0;right:50%}
 .insCell.joinR.joinL::after{left:0;right:0}
@@ -6196,6 +6197,16 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const a=dates.length?tileSets[dates[dates.length-1]]:ALL;
     return new Set(Array.isArray(a)?a:ALL);
   };
+  /* the knowledge drawn each day (synced; kept 60 days) and how many a day */
+  const [knowledgePerDay,setKnowledgePerDay]=useState(()=>Math.max(1,Number(load("knowledgePerDay",3))||3));
+  const [knowledgeDraws,setKnowledgeDraws]=useState(()=>{ const v=load("knowledgeDraws",{}); return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; });
+  const knowledgePool=KNOWLEDGE_TILES.filter(id=>activeTiles.includes(id));
+  const todayDraw=drawKnowledge(todayKey,knowledgePool,knowledgePerDay,knowledgeDraws,id=>{ const r=ritualLog[todayKey]||{}; return !!r[id]||!!manualTileDone[id]; });
+  useEffect(()=>{ const was=knowledgeDraws[todayKey]; if(was&&was.length===todayDraw.length&&was.every((id,i)=>id===todayDraw[i])) return;
+    const cut=addDays(todayKey,-60), next=Object.fromEntries(Object.entries({...knowledgeDraws,[todayKey]:todayDraw}).filter(([d])=>d>=cut));
+    setKnowledgeDraws(next); save("knowledgeDraws",next); },[todayKey,todayDraw.join(",")]);
+  /* what Today held on a day: its tiles, with only that day's drawn knowledge */
+  const dayTiles=k=>{ const a=activeForDay(k), d=k===todayKey?todayDraw:knowledgeDraws[k]; if(!d) return a; return new Set([...a].filter(id=>!KNOWLEDGE_TILES.includes(id)||d.includes(id))); };
   const setTileActive=(id,on)=>{
     const next=on?[...activeTiles,id].filter((v,i,a)=>ALL.includes(v)&&a.indexOf(v)===i):activeTiles.filter(x=>x!==id);
     const ordered=ALL.filter(x=>next.includes(x));
@@ -6675,26 +6686,27 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     r.readAsText(file); };
 
   /* ---- gamification: perfect days, flame streaks (with ice freezes), ice spending ---- */
-  const ritualScoreIds=["word","worth","history","country","spanish","german","music","world","breathing","note","recall","brainflex","philo","sustain"];
+  const ritualScoreIds=["word","worth","history","country","art","spanish","german","music","world","breathing","note","recall","brainflex","philo","sustain"];
   /* A scored tile counts as done if it was completed naturally (rToday) OR simply
      clicked to full colour (manualTileDone) — e.g. a lesson done outside the app. */
   const manualDoneFor=k=>k===todayKey?manualTileDone:load("manualTileDone:"+k,{});
   /* A written note is a done Note, exactly as the tile shows it (writing never logs a ritual). */
   const ritualDoneOn=(k,id)=>{ const r=ritualLog[k]||{}; if(id==="note") return !!String(notes[k]||"").trim()||!!manualDoneFor(k).note; return (k!==todayKey||!DAILY_CONTENT_KEYS.includes(id)||validDailyTile(id,view[id]))&&(!!r[id]||!!manualDoneFor(k)[id]); };
-  const ritualOK=k=>{ const active=activeForDay(k); return ritualScoreIds.filter(id=>active.has(id)).every(id=>id==="spanish"&&k<spanishSince?true:ritualDoneOn(k,id)); };
+  const ritualOK=k=>{ const active=dayTiles(k); return ritualScoreIds.filter(id=>active.has(id)).every(id=>id==="spanish"&&k<spanishSince?true:ritualDoneOn(k,id)); };
   const habitsOK=k=> habits.length===0 ? false : habits.every(h=> habitLog[k] && habitLog[k][h.id]);
   const goalsOK=k=> (goalsLog[k]||[]).every(g=>g.done);
   /* the minimum that keeps the streak (Settings › Streak), and what a day holds */
-  const [keptMin,setKeptMin]=useState(()=>{ const v=Number(load("keptDayMin",3)); return v>=99?99:Math.max(1,Math.min(6,v||3)); });
-  const dayCounts=k=>{ const active=activeForDay(k), r=ritualScoreIds.filter(id=>active.has(id)&&!(id==="spanish"&&k<spanishSince));
+  const dayCounts=k=>{ const active=dayTiles(k), r=ritualScoreIds.filter(id=>active.has(id)&&!(id==="spanish"&&k<spanishSince));
     const h=active.has("habits")?habits:[], g=active.has("goals")?(goalsLog[k]||[]):[];
-    return {done:r.filter(id=>ritualDoneOn(k,id)).length+h.filter(x=>habitLog[k]&&habitLog[k][x.id]).length+g.filter(x=>x.done).length,total:r.length+h.length+g.length,recallOK:!active.has("recall")||ritualDoneOn(k,"recall")}; };
-  const isPerfectDay=k=>{ const active=activeForDay(k), checks=[];
+    const kn=KNOWLEDGE_TILES.filter(id=>active.has(id)), drawn=!!knowledgeDraws[k]||k===todayKey;
+    return {done:r.filter(id=>ritualDoneOn(k,id)).length+h.filter(x=>habitLog[k]&&habitLog[k][x.id]).length+g.filter(x=>x.done).length,total:r.length+h.length+g.length,
+      kDone:kn.filter(id=>ritualDoneOn(k,id)).length,kTotal:kn.length,kNeed:drawn?kn.length:knowledgePerDay,recallOK:!active.has("recall")||ritualDoneOn(k,"recall")}; };
+  const isPerfectDay=k=>{ const active=dayTiles(k), checks=[];
     if(ritualScoreIds.some(id=>active.has(id))) checks.push(ritualOK(k));
     if(active.has("habits")) checks.push(habitsOK(k));
     if(active.has("goals")) checks.push(goalsOK(k));
     return checks.length>0&&checks.every(Boolean); };
-  const isKeptDay=k=>{ if(isPerfectDay(k)) return true; const c=dayCounts(k); return keptDay(c.done,c.total,c.recallOK,keptMin); };
+  const isKeptDay=k=>{ if(isPerfectDay(k)) return true; const c=dayCounts(k); return keptDay(c.kDone,c.kTotal,c.recallOK,c.kNeed); };
   const countPerfect=()=>{ let n=0; for(let i=0;i<200;i++){ if(isPerfectDay(addDays(todayKey,-i))) n++; } return n; };
   const iceState=()=>{ const perfect=countPerfect(), used=iceUsed(icesSpent,dayIces,isKeptDay); return { perfect, used, available:Math.max(0,perfect-used) }; };
   /* A streak runs through kept days and the days an ice kept; a perfect day is a gold flame and earns an ice. */
@@ -6722,7 +6734,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   agendaRecurring.forEach(r=>{ const done=r.lastDone===todayKey, due=daysBetween(todayKey,recurDue(r))<=0; if(done||due)agendaTodayStates.push(done); });
   agendaEvents.forEach(e=>{ const done=e.doneDate===todayKey, due=!e.doneDate&&e.date<=todayKey; if(done||due)agendaTodayStates.push(done); });
   const agendaLit=!!rToday.agenda||(agendaTodayStates.length>0&&agendaTodayStates.every(Boolean));
-  const activeNow=new Set(activeTiles);
+  const activeNow=new Set(activeTiles.filter(id=>!KNOWLEDGE_TILES.includes(id)||todayDraw.includes(id)));
   const scoredRituals=ritualScoreIds.filter(id=>activeNow.has(id));
   const litTotal=scoredRituals.length+(activeNow.has("habits")?habits.length:0)+(activeNow.has("goals")?goals.length:0);
   const litDone=scoredRituals.filter(id=>ritualDoneOn(todayKey,id)).length+(activeNow.has("habits")?habits.filter(h=>hToday[h.id]).length:0)+(activeNow.has("goals")?goals.filter(g=>g.done).length:0);
@@ -6781,6 +6793,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const firstDay=[...appDays].sort()[0]||todayKey;
   /* strict streak: today may still be pending, but any earlier missed day resets to 0 */
   const strictStreak=done=>streakFrom(done,todayKey,addDays);
+  const bestRun=(done,on)=>{ let best=0,run=0; for(let d=365; d>=0; d--){ const k=addDays(todayKey,-d); if(k<firstDay) continue; if(done(k)){ run++; best=Math.max(best,run); } else if(d>0&&on(k)) run=0; } return best; };
   const bestStreak=done=>{ let best=0,run=0; for(let d=365; d>=0; d--){ const k=addDays(todayKey,-d); if(k<firstDay){ continue; } if(done(k)){ run++; best=Math.max(best,run); } else run=0; } return best; };
   /* Stats tile: the streak of kept days (and ices), the best run, and the days kept this year:
      a number that only grows. */
@@ -6791,7 +6804,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   })():{current:0,best:0,year:0};
   /* Each tile's own record, for its pop-up: the tile's done-per-day rule, the
      current and best runs, the 30-day rate and the total. Worked out only when asked. */
-  const STAT_LABELS={goals:"Goals",habits:"Habits",pushups:"Push-ups",breathing:"Breathe",note:"Note",recall:"Recall",sustain:"Sustainability",country:"Country"};
+  const STAT_LABELS={goals:"Goals",habits:"Habits",pushups:"Push-ups",breathing:"Breathe",note:"Note",recall:"Recall",sustain:"Sustainability",country:"Country",art:"Art"};
   const statDone=id=>id==="goals"?(k=>(goalsLog[k]||[]).length>0&&(goalsLog[k]||[]).every(g=>g.done))
     :id==="habits"?(k=>habits.length>0&&habits.every(h=>habitLog[k]&&habitLog[k][h.id]))
     :id==="pushups"?(k=>(pushLog[k]||0)>0)
@@ -6799,9 +6812,10 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     :ritualScoreIds.includes(id)?(k=>ritualDoneOn(k,id)):null;
   const tileStats=id=>{
     const done=statDone(id); if(!done) return null;
-    let total=0,last30=0,span=0; for(let d=0; d<365; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(done(k)){ total++; if(d<30) last30++; } if(d<30) span++; }
+    const on=KNOWLEDGE_TILES.includes(id)?(k=>dayTiles(k).has(id)):(()=>true);
+    let total=0,last30=0,span=0; for(let d=0; d<365; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(done(k)){ total++; if(d<30) last30++; } if(d<30&&(on(k)||done(k))) span++; }
     const week=Array.from({length:7},(_,i)=>done(addDays(todayKey,i-6)));
-    return {id,label:({goals:"Goals",habits:"Habits",pushups:"Push-ups"})[id]||DAILY_TILE_LABELS[id]||STAT_LABELS[id]||id,done,firstDay,current:strictStreak(done),best:bestStreak(done),total,last30,span,rate:span?Math.round(last30/span*100):0,week,active:activeNow.has(id)};
+    return {id,label:({goals:"Goals",habits:"Habits",pushups:"Push-ups"})[id]||DAILY_TILE_LABELS[id]||STAT_LABELS[id]||id,done,off:KNOWLEDGE_TILES.includes(id)?(k=>!on(k)&&!done(k)):null,firstDay,current:runFrom(done,on,todayKey,firstDay,addDays),best:bestRun(done,on),total,last30,span,rate:span?Math.round(last30/span*100):0,week,active:activeNow.has(id)};
   };
   /* the missed day an ice would save first: the latest one in the last four weeks */
   const latestIceGap=()=>{ if(ice.available<=0) return ""; for(let d=1; d<28; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; if(canPlaceIce(k,{today:todayKey,firstDay,lit:isKeptDay(k),iced:dayIces.includes(k)})) return k; } return ""; };
@@ -6818,7 +6832,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   /* What each tile's pop-up shows under its content, on the same surface: its record first, then
      what only it tracks. The Streak tile's pop-up is the whole day: the month where ice is placed
      and every habit and tile over four weeks (its head, the flame and the numbers, is the card). */
-  const historyRows=()=>[...habitHistoryRows(habits,habitLog,freezes),...["goals","pushups",...ritualScoreIds].map(tileStats).filter(x=>x&&(x.active||x.total>0)).map((x,i)=>({key:"s"+x.id,group:i===0?"Tiles":null,label:x.label,color:(COL[x.id]||{}).v||"#7B8190",done:x.done}))];
+  const historyRows=()=>[...habitHistoryRows(habits,habitLog,freezes),...["goals","pushups",...ritualScoreIds].map(tileStats).filter(x=>x&&(x.active||x.total>0)).map((x,i)=>({key:"s"+x.id,group:i===0?"Tiles":null,label:x.label,color:(COL[x.id]||{}).v||"#7B8190",done:x.done,off:x.off}))];
   const cardsCount=n=>`${n} card${n===1?"":"s"}`;
   const record=(id,extra)=>()=><TileRecord s={tileStats(id)} extra={extra}/>;
   const tileInsights=page!=="dashboard"?{}:{
@@ -6986,12 +7000,15 @@ function App({forceSignIn=false,initialAuthMode="login"}){
         const importContacts=()=>{const input=document.createElement("input");input.type="file";input.accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory,*/*";input.onchange=()=>{const file=input.files&&input.files[0];if(file)importVcf(file);};input.click();};
         /* every tile is on Today unless switched off here; switching one back on is how you meet it again */
         const tileRows=ALL.filter(id=>widgets[id]).map(id=>({id,label:widgets[id].props.label})).sort((a,b)=>a.label.localeCompare(b.label));
+        const tileRow=t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeTiles.includes(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>;
+        const perDay=Math.min(knowledgePerDay,Math.max(1,knowledgePool.length));
         const showTile=(id,on)=>{ setTileActive(id,on); if(on&&SHARED_KEYS.has(id)&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{}); };
         const panes={
-          tiles:<><SetGroup>
-            <SetRow label="Streak" htmlFor="kept-day-min"><select id="kept-day-min" className="setSelect" value={keptMin} onChange={e=>{ const v=Number(e.target.value); setKeptMin(v); save("keptDayMin",v); }}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} done a day</option>)}<option value={99}>Everything</option></select></SetRow>
-          </SetGroup><SetGroup foot={activeTiles.length<ALL.length?`${ALL.length-activeTiles.length} hidden`:null}>
-            {tileRows.map(t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeNow.has(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>)}
+          tiles:<><SetGroup label="Knowledge" foot="Today's knowledge and Recall keep the streak.">
+            <SetRow label="A day" htmlFor="knowledge-per-day"><select id="knowledge-per-day" className="setSelect" value={perDay} disabled={knowledgePool.length<2} onChange={e=>{ const v=Number(e.target.value); setKnowledgePerDay(v); save("knowledgePerDay",v); }}>{Array.from({length:Math.max(1,knowledgePool.length)},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></SetRow>
+            {tileRows.filter(t=>KNOWLEDGE_TILES.includes(t.id)).map(tileRow)}
+          </SetGroup><SetGroup label="Every day">
+            {tileRows.filter(t=>!KNOWLEDGE_TILES.includes(t.id)).map(tileRow)}
           </SetGroup></>,
           account:<>
             <SetGroup>
@@ -8442,9 +8459,25 @@ const canPlaceIce=(k,{today,firstDay,lit,iced})=>!lit&&!iced&&k<today&&k>=firstD
 const calendarRuns=(days,linked)=>days.map((k,i)=>{ const col=i%7, on=!!linked(k); return {on,start:on&&!(col>0&&linked(days[i-1])),end:on&&!(col<6&&linked(days[i+1]))}; });
 /* strict streak: today may still be pending, but any earlier day outside the run ends it */
 const streakFrom=(done,today,step)=>{ let n=0; for(let d=done(today)?0:1; d<400; d++){ if(done(step(today,-d))) n++; else break; } return n; };
-/* A kept day keeps the streak: at least `min` things done that day (tiles, habits, goals), never
-   more than the day holds, and Recall done whenever it was on Today. Everything done is a perfect day. */
-const keptDay=(done,total,recallOK,min)=>total>0&&!!recallOK&&done>=Math.min(Math.max(1,min|0),total);
+/* Two kinds of tile. Every-day tiles (Weather, Priorities, Habits, Recall...) are on Today every
+   day. Knowledge tiles are drawn: each day shows N of the ones you keep, picked at random but
+   favouring those you haven't met for a while, so you never know what the day holds. */
+const KNOWLEDGE_TILES=["word","worth","history","country","art","philo","world","brainflex","music","spanish","german"];
+const dayHash=(day,id)=>{ let h=2166136261; const t=day+"|"+id; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; };
+/* The day's draw: the ones already drawn today stay (done ones first when there are fewer
+   places), then the best by days since last drawn (up to 10) plus a random 0-4. */
+const drawKnowledge=(day,pool,n,draws,done)=>{
+  const want=Math.max(0,Math.min(n|0,pool.length)), prev=(draws&&draws[day]||[]).filter(id=>pool.includes(id));
+  const kept=[...prev.filter(id=>done&&done(id)),...prev.filter(id=>!(done&&done(id)))].slice(0,want);
+  const since=id=>{ for(let d=1; d<=10; d++){ const k=addDays(day,-d); if((draws&&draws[k]||[]).includes(id)) return d; } return 10; };
+  const rest=pool.filter(id=>!kept.includes(id)).map(id=>({id,score:since(id)+dayHash(day,id)*4})).sort((a,b)=>b.score-a.score||(a.id<b.id?-1:1)).map(x=>x.id);
+  return [...kept,...rest].slice(0,want);
+};
+/* A kept day keeps the streak: the day's knowledge done (`need` of the `total` it held) and Recall
+   done whenever it was on Today. Everything on Today done is a perfect day. */
+const keptDay=(done,total,recallOK,need)=>total>0&&!!recallOK&&done>=Math.min(Math.max(1,need|0),total);
+/* A tile's run skips the days it wasn't on Today; today may still be pending. */
+const runFrom=(done,on,today,first,step)=>{ let n=0; for(let d=0; d<400; d++){ const k=step(today,-d); if(k<first) break; if(done(k)) n++; else if(d===0||!on(k)) continue; else break; } return n; };
 /* STREAK_CORE_END */
 /* Flame for a 100% day, ice for a day kept by an ice: two-tone glyphs, no emoji. */
 /* a kept day burns orange; a perfect day burns gold */
@@ -8482,10 +8515,10 @@ function HistoryTable({rows,streak}){
       {rows.map(r=><React.Fragment key={r.key}>
         {r.group&&<div className="insGroup">{r.group}</div>}
         <div className="insRowLabel" title={r.label}>{r.icon&&<span className="insRowIcon">{r.icon}</span>}<span className="insRowName">{r.label}</span></div>
-        {days.map((k,i)=>{ const st=k>todayKey?"future":r.done(k)?"done":r.frozen&&r.frozen(k)?"frozen":k===todayKey?"pending":"missed";
+        {days.map((k,i)=>{ const st=k>todayKey?"future":r.done(k)?"done":r.frozen&&r.frozen(k)?"frozen":r.off&&r.off(k)?"off":k===todayKey?"pending":"missed";
           const linked=d=>d&&d<=todayKey&&(r.done(d)||(r.frozen&&r.frozen(d)));
           const joinL=(st==="done"||st==="frozen")&&i>0&&linked(days[i-1]), joinR=(st==="done"||st==="frozen")&&i<days.length-1&&linked(days[i+1]);
-          return <span key={k} className={"insCell "+st+(joinL?" joinL":"")+(joinR?" joinR":"")} style={{"--c":r.color}} title={`${r.label} · ${shortDate(k)}: ${st==="done"?"done":st==="frozen"?"covered with ice":st==="pending"?"not yet":st==="future"?"":"missed"}`}/>; })}
+          return <span key={k} className={"insCell "+st+(joinL?" joinL":"")+(joinR?" joinR":"")} style={{"--c":r.color}} title={`${r.label} · ${shortDate(k)}: ${st==="done"?"done":st==="frozen"?"covered with ice":st==="pending"?"not yet":st==="off"?"not drawn":st==="future"?"":"missed"}`}/>; })}
       </React.Fragment>)}
     </div>
   </section>;
