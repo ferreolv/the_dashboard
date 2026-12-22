@@ -165,9 +165,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile.completed .healthUnitIcon,.tile.completed .metricIcon,.tile.completed .workoutIcon{color:#fff!important}
   .tile.completed .healthMetric,.tile.completed .healthWorkout{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.13)}
   @container (max-width:260px){ .healthGrid{grid-template-columns:1fr 1fr}.healthSync{white-space:normal}.healthTop{align-items:stretch}.healthSteps{font-size:28px} }
-  .libraryIntro { max-width:1320px; margin:0 auto 14px; padding:15px 17px; border-radius:16px; background:rgba(255,255,255,.72); border:1px solid rgba(0,0,0,.07); display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
-  .libraryIntro h2 { margin:0 0 3px; font-size:18px; }
-  .libraryIntro p { margin:0; color:rgba(29,32,48,.62); font-size:12.5px; line-height:1.45; max-width:760px; }
   .tileManage { font:700 9.5px/1 'Nunito',monospace; text-transform:uppercase; letter-spacing:.05em; border:1px solid var(--btnbd); border-radius:99px; padding:7px 9px; background:var(--btnbg); color:var(--ink); cursor:pointer; }
   .tileManage.on { background:var(--tickfill); color:var(--tickmark); border-color:var(--tickfill); }
 
@@ -572,8 +569,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .ovlcard { max-width:760px; border-radius:24px; padding:24px 26px; background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.95); box-shadow:0 34px 100px rgba(22,25,48,.24); animation:modalIn .35s var(--ease); }
   .ovlhead { margin-bottom:18px; }
   .ovlhead h3 { font-size:20px !important; letter-spacing:-.03em; }
-  .libraryIntro { padding:20px 22px; margin-bottom:18px; }
-  .libraryIntro h2 { font-size:22px; letter-spacing:-.035em; }
   .tileManage { border-radius:9px; padding:7px 10px; font-size:9px; letter-spacing:.03em; background:rgba(255,255,255,.72); }
   .tileManage.on { color:#fff; background:var(--accent); border-color:var(--accent); }
   .edithint { padding:11px 14px; border-radius:12px; background:rgba(98,87,231,.07); color:#6257e7; font-size:12px; font-weight:650; }
@@ -1034,42 +1029,7 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile[data-tileid="birthdays"][data-rows="1"] .birthdaysSummary{min-height:100%}
   .tile[data-tileid="birthdays"][data-rows="1"] .birthdayStatus{font-size:13px}
   .tile[data-tileid="birthdays"][data-rows="1"] .birthdayNext{font-size:9.5px;white-space:nowrap}
-  /* Library discovery keeps the existing widget previews and corner actions. */
-  .libraryShelves{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-  .libraryTools{display:flex;flex-direction:column;gap:13px;padding:17px;border:1px solid rgba(68,72,95,.12);border-radius:20px;background:rgba(255,255,255,.62)}
-  .librarySearchRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .librarySearchField{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0;padding:11px 13px;border:1px solid rgba(68,72,95,.2);border-radius:13px;background:rgba(255,255,255,.76);color:#5650bd}
-  .librarySearchField:focus-within{outline:2px solid #7368df;outline-offset:3px}
-  .librarySearchField svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
-  .librarySearchField input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#292c40;line-height:1.4;font-family:inherit;font-size:14px;font-weight:700}
-  .librarySearchField input::-webkit-search-cancel-button{display:none}
-  .librarySearchField input::placeholder{color:#777c8d;font-weight:600}
-  .librarySearchClear{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;background:transparent;color:#5650bd;line-height:1;font-size:23px;font-weight:700;font-family:inherit;cursor:pointer}
-  .libraryResultCount{margin:0;color:#565b70;font-size:12px;font-weight:750}
-  .libraryCategories{display:flex;gap:8px;flex-wrap:wrap}
-  .libraryCategory{padding:8px 13px;border:1px solid rgba(86,80,189,.22);border-radius:999px;background:rgba(255,255,255,.55);color:#5650bd;line-height:1.3;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
-  .libraryCategory[aria-pressed="true"]{border-color:#6658d1;background:#6658d1;color:#fff}
-  .libraryCategory:focus-visible,.librarySearchClear:focus-visible{outline:2px solid #7368df;outline-offset:3px}
-  .libraryResults{display:flex;flex-direction:column;gap:28px;min-width:0}
-  .libraryNoResults{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 18px;overflow-wrap:anywhere}
-  .libraryNoResults p{margin:0;color:#565b70}
-  .libraryShelf{min-width:0}
-  .libraryShelfHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 12px}
-  .libraryShelfHead h2{margin:0;color:#292c40;font-size:19px;line-height:1.15;letter-spacing:-.025em}
-  .libraryShelfHead p{max-width:640px;margin:4px 0 0;color:#777c8d;font-size:11.5px;line-height:1.4}
-  .libraryShelfCount{flex:none;padding:6px 9px;border:1px solid rgba(39,43,64,.09);border-radius:999px;background:rgba(255,255,255,.64);color:#74798a;font-size:9.5px;font-weight:850}
-  .libraryGrid{max-width:none;margin:0}
-  .libraryShelfEmpty{padding:22px;border:2px dashed rgba(68,72,95,.13);border-radius:20px;color:#7c8090;background:rgba(255,255,255,.28);font-size:12px;text-align:center}
   .tile.cornerOutside{overflow:visible}
-  .tile>.libraryRemoveToday,.tile>.libraryAddToday{
-    position:absolute!important;z-index:12;top:-14px!important;right:-14px!important;bottom:auto!important;left:auto!important;
-    display:grid!important;place-items:center;width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;
-    margin:0!important;
-    padding:0!important;border:2px solid var(--accent)!important;border-radius:50%!important;
-    background:rgba(255,255,255,.92)!important;color:var(--accent)!important;
-    box-shadow:0 5px 13px color-mix(in srgb,var(--accent) 24%,rgba(36,32,55,.12));font-size:18px!important;font-weight:900!important;line-height:1!important
-  }
-  .libraryRemoveToday:hover,.libraryAddToday:hover{transform:scale(1.08)}
   .birthdayEmpty{display:flex;align-items:center;gap:9px;margin:8px 0;padding:10px 11px;border:1px dashed color-mix(in srgb,var(--accent) 36%,transparent);border-radius:14px;background:rgba(255,255,255,.24);color:var(--dim);font-size:11.5px;line-height:1.35}
   .birthdayEmpty span{font-size:20px;line-height:1}
   .plainEmpty{width:100%;padding:12px 13px;border:1px dashed color-mix(in srgb,var(--accent) 30%,transparent);border-radius:14px;background:rgba(255,255,255,.22);color:var(--dim);font-size:11.5px;line-height:1.4;text-align:left}
@@ -1085,7 +1045,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .chartSec .wrevAxis span:nth-child(2){text-align:center}
   .chartSec .wrevAxis span:last-child{text-align:right}
   @container tile (max-width:360px){
-    .libraryShelfHead{align-items:flex-start}
     .pushChartLegend{font-size:10px}
   }
   /* Hover keeps each widget's colour identity; borders never flash white. */
@@ -1234,17 +1193,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
     transform:none!important;box-shadow:none!important
   }
   .tile .hdel{position:absolute;top:4px;right:4px;z-index:2}
-  .tile>.libraryRemoveToday{
-    top:-12px!important;right:-12px!important;
-    width:25px!important;min-width:25px!important;height:25px!important;min-height:25px!important;
-    padding:0!important;border:0!important;border-radius:0!important;
-    background:transparent!important;color:var(--accentDark)!important;box-shadow:none!important;
-    filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 3px rgba(27,31,50,.18));
-    font-size:23px!important;line-height:1!important;transform:none!important
-  }
-  .tile>.libraryRemoveToday:hover{
-    border:0!important;background:transparent!important;transform:scale(1.08)!important
-  }
 
   /* Compact tiles expose a composed summary. Secondary detail is available
      again as soon as the tile grows, rather than appearing half-clipped. */
@@ -1523,7 +1471,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile[data-tileid="weather"][data-cols="2"][data-rows="2"] .weatherNow,.tile[data-tileid="weather"][data-cols="2"][data-rows="2"] .wtomorrow{padding:14px!important;border-radius:20px!important}
   .tile[data-tileid="timer"][data-cols="1"] .timerActions,.tile[data-tileid="pushups"][data-cols="1"] .pushBtns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}
   .tile[data-tileid="timer"][data-cols="1"] .timerBig{font-size:clamp(24px,13cqi,34px)!important}
-  .tile>.libraryRemoveToday,.tile>.libraryAddToday{top:-14px!important;right:-14px!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;border:2px solid var(--accent)!important;border-radius:50%!important;background:rgba(255,255,255,.94)!important;color:var(--accent)!important;box-shadow:0 5px 13px color-mix(in srgb,var(--accent) 24%,rgba(36,32,55,.12))!important;font-size:18px!important;line-height:1!important}
   /* Wide desktops favour a focused, zoomed-in canvas over a dense wall of cards.
      The dashboard deliberately keeps fewer columns and gives each card more room. */
   @media (min-width:761px){
@@ -1793,16 +1740,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile .genState{gap:9px;font-size:12px;color:var(--dim)}
   .noteSaved{font-size:11px;font-weight:600;color:var(--dim);line-height:1.4}
   .tile .noteActions{gap:7px}
-  .libraryTools{padding:0 0 20px;border:0;border-bottom:1px solid var(--shell-line);border-radius:0;background:none}
-  .librarySearchField{flex-basis:240px;padding:12px 13px;border-color:var(--shell-line);border-radius:11px;color:var(--shell-muted);background:rgba(255,255,255,.55)}
-  .librarySearchField input{font-weight:600;color:var(--shell-ink)}
-  .libraryCategories{gap:7px}
-  .libraryCategory{padding:8px 12px;border-radius:8px;border-color:var(--shell-line);font-weight:600;color:var(--shell-muted);background:rgba(255,255,255,.25)}
-  .libraryCategory[aria-pressed="true"]{border-color:#53675c;background:#53675c;color:#fff}
-  .libraryResultCount{font-size:12px;font-weight:600;color:var(--shell-muted)}
-  .libraryShelfHead h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
-  .libraryShelfHead p{font-size:12px;color:var(--shell-muted)}
-  .libraryShelfCount{padding:0;border:0;background:none;font-size:12px;color:var(--shell-muted);font-weight:600}
   .settings{padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
   .settingsGrid{gap:18px;margin-top:0;align-items:start}
   .settingsCard{padding:22px;border:1px solid rgba(255,255,255,.66);border-radius:16px;background:rgba(255,255,255,.68);box-shadow:none}
@@ -1945,7 +1882,6 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
   .tile[data-tileid] .shopIcon{color:var(--ink)!important;background:rgba(255,255,255,.08)!important;border-color:var(--hair)!important;box-shadow:none!important}
   .tile[data-tileid] .shopIcon.on{background:rgba(255,255,255,.34)!important;border-color:var(--ink)!important}
   .tile[data-tileid] :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline-color:var(--ink)!important}
-  .tile[data-tileid]>.libraryAddToday,.tile[data-tileid]>.libraryRemoveToday{background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.7)!important;color:var(--glass-ink)!important;backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 9px rgba(var(--glass-depth),.15)!important}
   .tile.completed[data-tileid] :is(.muted,.noteSaved,.agSub,.weatherMeta,.weatherTomorrowLabel,.goalRow.done .goalText,.taskRow.done){opacity:1!important}
   .tile.completed[data-tileid] .content .taskRow{background:transparent!important}
   .tile.completed[data-tileid] button:is(.pill,.mark,.puBtn,.qopt,.ghostbtn,.genBtn,.pillBtn,.taskAddLink,.eventAddToggle,.tileRetryBtn),.tile.completed[data-tileid] a.pill{color:var(--ink)!important;background:rgba(255,255,255,.08)!important}
@@ -3818,6 +3754,7 @@ button.insDayCell{cursor:pointer}
 .setSwitch.on i{transform:translateX(20px)}
 .setSwitch:disabled{opacity:.5}
 .setDot{flex:none;width:9px;height:9px;border-radius:50%;background:#C4CBD2}
+.setTileDot{display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;vertical-align:1px}
 .setDot.ok{background:#22B573}.setDot.warn{background:#F59E0B}.setDot.bad{background:#E5484D}
 .setFoot{margin:8px 16px 0;font-size:12.5px;font-weight:650;line-height:1.45;color:#76828d}
 .setHelp summary{cursor:pointer;width:fit-content;font-weight:800;color:#3B5BDB;list-style:none}
@@ -5153,6 +5090,7 @@ const AppIcon=({name})=>{ const paths={sparkle:<><path d="M12 3l1.15 3.1L16 7.5l
    label on the left and the control on the right, and every change saves as it is made. */
 const SETTINGS_SECTIONS=[
   {id:"account",label:"Account",icon:"person",color:"#5B6CF0"},
+  {id:"tiles",label:"Tiles",icon:"grid",color:"#8B5CF6"},
   {id:"appearance",label:"Appearance",icon:"palette",color:"#E85C87"},
   {id:"location",label:"Location",icon:"pin",color:"#1595B8"},
   {id:"daily",label:"Daily content",icon:"sparkle",color:"#E6902E"},
@@ -5166,6 +5104,7 @@ const SET_ICONS={
   sparkle:<path d="M12 3.5l1.7 4.6 4.8 1.6-4.8 1.7L12 16l-1.7-4.6-4.8-1.7 4.8-1.6L12 3.5ZM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/>,
   plug:<><path d="M9 3.5v4.5M15 3.5v4.5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8ZM12 17v3.5"/></>,
   box:<><path d="M4 7.5 12 3.5l8 4v9L12 20.5l-8-4v-9Z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></>,
+  grid:<><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></>,
   chevron:<path d="m9.5 6 6 6-6 6"/>,
   back:<path d="m14.5 6-6 6 6 6"/>
 };
@@ -5435,47 +5374,6 @@ const DEFSIZE=Object.fromEntries(Object.keys(CURATED_TILE_LAYOUT).map(id=>[id,cu
 // Compatibility helper never mutates old arbitrary dimensions from backups.
 const clampTileSizes=(sizes,availableCols)=>Object.fromEntries(Object.keys(sizes||{}).map(id=>[id,curatedTileSize(id,availableCols)]));
 const ALL=Object.keys(DEFSIZE);
-const LIBRARY_CATEGORIES=[{id:"all",label:"All widgets"},{id:"plan",label:"Plan"},{id:"discover",label:"Discover"},{id:"wellbeing",label:"Wellbeing"},{id:"life",label:"Life"}];
-// Search widget descriptions only; personal notes and account data stay out of the index.
-const LIBRARY_META={
-  goals:["plan","goals tasks checklist planning tomorrow"],
-  habits:["plan","habits routine streak daily"],
-  agenda:["plan","reminders agenda calendar appointment recurring tasks"],
-  events:["plan","events countdown plans trips holidays"],
-  shopping:["plan","shopping groceries supermarket list"],
-  note:["plan","note notes journal writing diary"],
-  timer:["plan","timer focus pomodoro countdown"],
-  worth:["discover","knowledge lessons facts learn"],
-  word:["discover","word vocabulary english french"],
-  spanish:["discover","español spanish language vocabulary"],
-  german:["discover","deutsch german allemand language vocabulary beginner"],
-  world:["discover","world news headlines current affairs"],
-  recall:["discover","recall flashcards memory review revision"],
-  brain:["discover","memory knowledge web ideas links learn second brain"],
-  academic:["discover","study academic course notes material"],
-  brainflex:["discover","brainflex puzzle game digits wordle word sudoku logic"],
-  philo:["discover","philosophy philosopher socrates ideas conversation"],
-  breathing:["wellbeing","breathing breath relax calm exercise"],
-  health:["wellbeing","health garmin apple sleep steps heart activity"],
-  pushups:["wellbeing","push-ups pushups fitness exercise workout"],
-  weather:["life","weather forecast temperature city tomorrow"],
-  music:["life","song music classical recording listening"],
-  art:["discover","art painting artwork museum picture of the day Art Institute of Chicago"],
-  history:["discover","history on this day event year period wikipedia past"],
-  country:["discover","country of the day geography map silhouette capital flag atlas world"],
-  birthdays:["life","birthdays birthday contacts cake"],
-  people:["life","people met names connections places"],
-  clock:["life","watch time clock hour date"],
-  stats:["life","stats streak best record perfect days progress percentage flame"],
-  movie:["life","movies films watch-list cinema next movie"],
-  matrix:["plan","priorities eisenhower matrix urgent important post-it sticky notes board pin to-do"],
-};
-const normaliseLibrarySearch=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const matchesLibraryWidget=(id,label,query,category)=>{
-  const [group,keywords]=LIBRARY_META[id]||["life",""];
-  const text=normaliseLibrarySearch(`${label} ${keywords}`);
-  return (category==="all"||group===category)&&normaliseLibrarySearch(query).trim().split(/\s+/).every(term=>text.includes(term));
-};
 const DEFAULT_TODAY_TILES=["goals","habits","weather","word","world"];
 const DEFAULT_TODAY_LAYOUT_VERSION=6;
 const V2_ORDER=["clock","stats","goals","habits","sustain","breathing","health","shopping","agenda","matrix","events","movie","note","weather","timer","worth","history","country","word","music","art","spanish","german","world","recall","pushups","birthdays","brain","brainflex","academic","philo","people"];
@@ -5564,7 +5462,7 @@ function DashboardModal({label,onClose,overlayClassName="",className="ovlcard",a
     <Card ref={cardRef} className={className} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onClick={event=>event.stopPropagation()} onSubmit={onSubmit}>{children}</Card>
   </div>,document.body);
 }
-const DASHBOARD_ROUTES=["dashboard","library","settings"];
+const DASHBOARD_ROUTES=["dashboard","settings"];
 const dashboardPageFromHash=()=>{const route=location.hash.replace(/^#\/?/,"");return DASHBOARD_ROUTES.includes(route)?route:"dashboard";};
 
 /* TILE_INTERACTION_CONTRACT_START */
@@ -5797,9 +5695,6 @@ function DashboardEntry(){
 }
 function App({forceSignIn=false,initialAuthMode="login"}){
   const [edit,setEdit]=useState(false);
-  const [libraryQuery,setLibraryQuery]=useState("");
-  const [libraryCategory,setLibraryCategory]=useState("all");
-  const librarySearchRef=useRef(null);
   const [page,setPage]=useState(dashboardPageFromHash);
   const [cols,setCols]=useState(()=>columnsForWidth(window.innerWidth));
   const [order,setOrder]=useState(()=>{ if(NEED_V2_LAYOUT){ save("widgetOrder",V2_ORDER); return V2_ORDER; } const o=load("widgetOrder",V2_ORDER); const s=Array.isArray(o)?o.filter(x=>ALL.includes(x)):[]; let placed=[...s,...ALL.filter(x=>!s.includes(x))]; if(!EVENTS_TILE_INTRODUCED) placed=placeEventsAfterReminders(placed); if(!BREATHING_TILE_INTRODUCED) placed=placeBreathingAfterHabits(placed); if(!HEALTH_TILE_INTRODUCED) placed=placeHealthAfterBreathing(placed); if(!SHOPPING_TILE_INTRODUCED) placed=placeShoppingAfterBreathing(placed); if(!GERMAN_TILE_INTRODUCED) placed=placeGermanAfterSpanish(placed); if(!MOVIE_TILE_INTRODUCED) placed=placeMovieAfterEvents(placed); if(!SUSTAIN_TILE_INTRODUCED) placed=placeSustainAfterHabits(placed); if(!MATRIX_TILE_INTRODUCED) placed=placeMatrixAfterReminders(placed); if(!WATCH_STATS_INTRODUCED) placed=placeWatchStatsFirst(placed); save("widgetOrder",placed); return placed; });
@@ -5868,7 +5763,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const notify=(message,action=null,actionLabel="Undo")=>setNotice({message,action,actionLabel});
   useEffect(()=>{const show=event=>{const issue=dailyIssueInfo(event.detail?.key||"answers","storage_error");showLoadProblems([{...issue,actionType:"none",action:null}]);};window.addEventListener("dashboard-storage-error",show);return()=>window.removeEventListener("dashboard-storage-error",show);},[]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),6500);return()=>clearTimeout(timer);},[notice]);
-  useEffect(()=>{document.title=page==="dashboard"?"Today":page==="library"?"Library":"Settings";},[page]);
+  useEffect(()=>{document.title=page==="dashboard"?"Today":"Settings";},[page]);
   /* Woven white becomes the default; anyone still on the old default grey moves to it once.
      A deliberate later choice (including going back to grey) is never overridden. */
   const [backgroundTheme,setBackgroundTheme]=useState(()=>{ const stored=load("backgroundTheme",null); if(!load("weaveIntroduced",false)){ save("weaveIntroduced",true); if(stored===null||stored==="neutral"){ save("backgroundTheme","weave"); return "weave"; } } return stored||"weave"; });
@@ -6887,7 +6782,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const bestStreak=done=>{ let best=0,run=0; for(let d=365; d>=0; d--){ const k=addDays(todayKey,-d); if(k<firstDay){ continue; } if(done(k)){ run++; best=Math.max(best,run); } else run=0; } return best; };
   /* Stats tile: the streak of kept days (flames and ices), the best run, and the perfect days
      of the last 30 (or of every day since the start, when that is fewer). */
-  const statsSummary=(activeNow.has("stats")||page==="library")?(()=>{
+  const statsSummary=activeNow.has("stats")?(()=>{
     let perfect=0,span=0; for(let d=0; d<30; d++){ const k=addDays(todayKey,-d); if(k<firstDay) break; span++; if(isPerfectDay(k)) perfect++; }
     const current=strictStreak(streakDay); return {current,best:Math.max(current,bestStreak(streakDay)),perfect,span};
   })():{current:0,best:0,perfect:0,span:0};
@@ -6936,14 +6831,10 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const sz=id=>curatedTileSize(id,cols);
   const packed=page==="dashboard"?packTiles(order.filter(id=>activeNow.has(id)&&CURATED_TILE_LAYOUT[id]).map(id=>{ const z=sz(id); return {id,c:z.c,r:z.r}; }),cols,tilePins[cols]||{}):{};
   const T=(id,label,done,topright,children,onTap)=>{
-    const onDaily=activeNow.has(id);
-    const libraryCorner=page==="library"?(onDaily
-      ? <button className="libraryRemoveToday" aria-label={`Remove ${label} from Today`} title="Remove from Today" onClick={e=>{e.stopPropagation();setTileActive(id,false);}}>×</button>
-      : <button className="libraryAddToday" aria-label={`Add ${label} to Today`} title="Add to Today" onClick={e=>{e.stopPropagation();setTileActive(id,true);}}>+</button>):null;
     const generated=DAILY_CONTENT_KEYS.includes(id), ready=!generated||validDailyTile(id,view[id]);
     const state=generated&&!ready?dailyStateFor(id):null;
     const visualDone=ready&&(!!done||!!manualTileDone[id]);
-    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={page==="library"?libraryCorner:topright} cornerOutside={!!libraryCorner} status={page==="library"&&!onDaily?"Not on Today · use +":generated&&ready?"Saved today":null} statusHelp={page==="library"&&!onDaily?"Use the + button to make this tile visible on Today.":undefined} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state} shared={sharedIssueKeys.has(id)}/>:children}</Tile>;
+    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={topright} status={generated&&ready?"Saved today":null} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state} shared={sharedIssueKeys.has(id)}/>:children}</Tile>;
   };
   const RetryNote=()=>null;
 
@@ -7046,11 +6937,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       <PeopleMetCard people={people} onAdd={p=>persistPeople([...people,{id:uid(),date:todayKey,...p}])} onRemove={id=>persistPeople(people.filter(p=>p.id!==id))} />),
   };
 
-  const libraryIds=order.filter(id=>widgets[id]&&matchesLibraryWidget(id,widgets[id].props.label,libraryQuery,libraryCategory));
-  const libraryResting=libraryIds.filter(id=>!activeNow.has(id));
-  const libraryActive=libraryIds.filter(id=>activeNow.has(id));
-  const libraryFiltered=libraryQuery.trim()!==""||libraryCategory!=="all";
-  const resetLibraryFilters=()=>{setLibraryQuery("");setLibraryCategory("all");librarySearchRef.current?.focus();};
 
   return (
     <div className="wrap">
@@ -7073,7 +6959,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       <nav ref={dockRef} id="app-dock" className={"topbar dock"+(navOpen||edit?" open":"")} aria-label="Primary navigation" inert={navOpen||edit?undefined:""}>
         <div className="topnav">
           <button className={"navbtn"+(page==="dashboard"?" active":"")} aria-current={page==="dashboard"?"page":undefined} onClick={()=>openPage("dashboard")}>Today</button>
-          <button className={"navbtn"+(page==="library"?" active":"")} aria-current={page==="library"?"page":undefined} onClick={()=>openPage("library")}>Library</button>
           <button className={"navbtn"+(page==="settings"?" active":"")} aria-current={page==="settings"?"page":undefined} onClick={()=>openPage("settings")}>Settings</button>
         </div>
         <div className="topActions">
@@ -7083,20 +6968,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       </nav>
 
       <main id="main-content" className="pageContent" tabIndex="-1">
-      {page==="library"&&<header className="dashboardHero">
-        <div className="heroCopy">
-          {page==="dashboard"&&<div className="heroEyebrow">{displayDateLabel}</div>}
-          <h1>{page==="library"?"Library":page==="settings"?"Settings":`${greeting}, ${profileName}`}</h1>
-          <p className="heroStatus">{page==="library"?"Choose what appears on Today.":page==="settings"?"Your profile, preferences and connections.":genBusy?"Loading missing tiles. Saved content stays put.":litTotal?`${litDone} of ${litTotal} daily actions complete.`:"Choose a few tiles to start your day."}</p>
-          {lateNight&&page==="dashboard"&&<div className="bedtime">Past midnight. Today rolls over at 1am.</div>}
-        </div>
-        <div className="heroSummary" aria-label="Daily summary">
-          {page==="dashboard"&&<div className="progressOrb" style={{"--p":pctLit}} role="progressbar" aria-label="Daily progress" aria-valuenow={pctLit} aria-valuemin="0" aria-valuemax="100" title={`${pctLit}% complete`}><span className="progressValue">{pctLit}%</span></div>}
-          <div className="metric"><span className="metricValue">{page==="library"?activeTiles.length:page==="settings"?birthdays.length:appDaysStreak}</span><span className="metricLabel">{page==="library"?"Active tiles":page==="settings"?"Birthdays":"Day streak"}</span></div>
-          <div className="metric"><span className="metricValue">{page==="library"?ALL.length-activeTiles.length:page==="settings"?locationProfile.name:ice.perfect}</span><span className="metricLabel">{page==="library"?"Resting":page==="settings"?"Location":"Perfect days"}</span></div>
-          <div className="metric"><span className="heroClock">{displayClock}</span><span className="metricLabel">{locationProfile.name}</span></div>
-        </div>
-      </header>}
       {page==="dashboard"&&todayIssueGroups.filter(g=>g.keys.length>1).map(g=><div key={g.title} className="dayIssue" role="status" title={g.detail||undefined}>
         <span className="dayIssueDot" aria-hidden="true"/><b>{g.title}</b><span className="dayIssueTiles">{g.keys.length} tiles</span>
         {g.action&&<button type="button" disabled={genBusy||genCfgBusy} onClick={()=>runIssueGroup(g)}>{g.action}</button>}
@@ -7110,7 +6981,13 @@ function App({forceSignIn=false,initialAuthMode="login"}){
         const current=SETTINGS_SECTIONS.find(x=>x.id===settingsSection)||SETTINGS_SECTIONS[0];
         const serviceState={checking:["Checking…",""],connected:["Connected","ok"],update:["Needs an update","warn"],unreachable:["Unreachable","bad"]}[genCfgStatus]||["Not checked",""];
         const importContacts=()=>{const input=document.createElement("input");input.type="file";input.accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory,*/*";input.onchange=()=>{const file=input.files&&input.files[0];if(file)importVcf(file);};input.click();};
+        /* every tile is on Today unless switched off here; switching one back on is how you meet it again */
+        const tileRows=ALL.filter(id=>widgets[id]).map(id=>({id,label:widgets[id].props.label})).sort((a,b)=>a.label.localeCompare(b.label));
+        const showTile=(id,on)=>{ setTileActive(id,on); if(on&&SHARED_KEYS.has(id)&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{}); };
         const panes={
+          tiles:<SetGroup foot={activeTiles.length<ALL.length?`${ALL.length-activeTiles.length} hidden`:null}>
+            {tileRows.map(t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeNow.has(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>)}
+          </SetGroup>,
           account:<>
             <SetGroup>
               <SetRow label="Name" htmlFor="profile-name"><input id="profile-name" className="setInput" autoComplete="name" value={nameField} onChange={e=>setNameField(e.target.value)} onBlur={commitProfile} onKeyDown={enterCommits}/></SetRow>
@@ -7190,36 +7067,8 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       })()}
 
 
-      {page==="settings" ? null : page==="library" ? (
-        <div className="libraryShelves">
-          <div className="libraryTools">
-            <div className="librarySearchRow">
-              <div className="librarySearchField" role="search" aria-label="Widget library">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-                <input ref={librarySearchRef} type="search" aria-label="Search widgets" aria-controls="library-results" aria-describedby="library-result-count" placeholder="Find a widget…" value={libraryQuery} onChange={e=>setLibraryQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();setLibraryQuery("");}}} />
-                {libraryQuery&&<button className="librarySearchClear" aria-label="Clear widget search" onClick={()=>{setLibraryQuery("");librarySearchRef.current?.focus();}}>×</button>}
-              </div>
-              <p id="library-result-count" className="libraryResultCount" role="status" aria-live="polite" aria-atomic="true">{libraryIds.length} of {ALL.length} widgets</p>
-            </div>
-            <div className="libraryCategories" role="group" aria-label="Widget categories">
-              {LIBRARY_CATEGORIES.map(category=><button key={category.id} className="libraryCategory" aria-pressed={libraryCategory===category.id} onClick={()=>setLibraryCategory(category.id)}>{category.label}</button>)}
-            </div>
-          </div>
-          <div id="library-results" className="libraryResults">
-            {libraryIds.length===0 ? <div className="libraryShelfEmpty libraryNoResults"><p>No widgets match. Try another name or category.</p><button className="ghostbtn" onClick={resetLibraryFilters}>Reset filters</button></div> : <>
-              {(!libraryFiltered||libraryResting.length>0)&&<section className="libraryShelf">
-                <div className="libraryShelfHead"><div><h2>Not on Today</h2></div><span className="libraryShelfCount">{libraryResting.length} widget{libraryResting.length===1?"":"s"}</span></div>
-                {libraryResting.length ? <div className="grid libraryGrid" style={{gridTemplateColumns:`repeat(${cols},1fr)`}}>{libraryResting.map(id=>widgets[id])}</div> : <div className="libraryShelfEmpty">Every widget is currently on Today.</div>}
-              </section>}
-              {(!libraryFiltered||libraryActive.length>0)&&<section className="libraryShelf">
-                <div className="libraryShelfHead"><div><h2>On Today</h2></div><span className="libraryShelfCount">{libraryActive.length} widget{libraryActive.length===1?"":"s"}</span></div>
-                {libraryActive.length ? <div className="grid libraryGrid" style={{gridTemplateColumns:`repeat(${cols},1fr)`}}>{libraryActive.map(id=>widgets[id])}</div> : <div className="libraryShelfEmpty">Add widgets from the shelf above to build your day.</div>}
-              </section>}
-            </>}
-          </div>
-        </div>
-      ) : (
-        <>{activeNow.size===0&&<section className="todayEmpty"><h2>No tiles on Today yet</h2><p>Choose a few tiles to get started.</p><button className="ghostbtn" onClick={()=>openPage("library")}>Browse Library</button></section>}<div className="grid" ref={gridRef} style={{gridTemplateColumns:`repeat(${cols},1fr)`}}>{order.filter(id=>activeNow.has(id)&&widgets[id]).map(id=>widgets[id])}</div></>
+      {page==="settings" ? null : (
+        <>{activeNow.size===0&&<section className="todayEmpty"><button className="ghostbtn" onClick={()=>openSettings("tiles")}>Choose tiles</button></section>}<div className="grid" ref={gridRef} style={{gridTemplateColumns:`repeat(${cols},1fr)`}}>{order.filter(id=>activeNow.has(id)&&widgets[id]).map(id=>widgets[id])}</div></>
       )}
 
       </main>
