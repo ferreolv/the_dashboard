@@ -3867,6 +3867,47 @@ button.insDayCell{cursor:pointer}
   .memSide{padding:18px 0 0;margin:14px 0 0;border-left:0;border-top:1px solid var(--hair);overflow:visible}
   .memAdd{right:52px}
 }
+
+/* ---- Brainflex fills its tile: no game name; the board area is a size container, so each game
+   scales to it. Square games take the full height; in a wide tile the chess board and the Digits
+   target sit on the left with what goes with them beside it. Room is kept for the corner ⤢. ---- */
+.grid>.tile[data-tileid="brainflex"]>.tbody{display:flex!important;flex-direction:column}
+.grid>.tile[data-tileid="brainflex"] .tileMount{flex:1 1 auto!important;display:flex;min-height:0}
+.grid>.tile[data-tileid="brainflex"] .tileMount>.content{flex:1 1 auto!important;display:flex!important;min-height:0;padding-bottom:0!important}
+.grid>.tile[data-tileid="brainflex"] .brainGames{container-type:size;flex:1 1 auto!important;height:auto!important;min-height:0;gap:0!important}
+.grid>.tile[data-tileid="brainflex"] button.brainBoard{flex:1 1 auto!important;min-height:0!important;padding:0!important;gap:0!important;border-radius:12px!important}
+.grid>.tile[data-tileid="brainflex"] button.chessPreview{flex-direction:column!important;gap:clamp(8px,4cqh,14px)!important;--chessFit:min(calc(100cqw - 80px),calc(100cqh - 46px))}
+.grid>.tile[data-tileid="brainflex"] .chessPreview .chessBoard{width:var(--chessFit)!important;flex:none}
+.grid>.tile[data-tileid="brainflex"] .chessPreview .chessPiece{font-size:calc(var(--chessFit) / 8 * .8)!important}
+.grid>.tile[data-tileid="brainflex"] .chessInfo{display:flex;flex-direction:column;align-items:center;gap:4px}
+.grid>.tile[data-tileid="brainflex"] .chessGoal{font:800 12px/1.2 'Nunito',sans-serif;color:var(--dim)}
+.tile.completed[data-tileid="brainflex"] .chessGoal{color:rgba(255,255,255,.85)}
+@container (min-aspect-ratio:3/2){
+  .grid>.tile[data-tileid="brainflex"] .chessPreview .chessBoard{width:min(100cqh,55cqw)!important}
+  .grid>.tile[data-tileid="brainflex"] .chessPreview .chessPiece{font-size:calc(min(100cqh,55cqw) / 8 * .8)!important}
+}
+@container (min-aspect-ratio:3/2){
+  .grid>.tile[data-tileid="brainflex"] button.chessPreview{flex-direction:row!important;gap:clamp(16px,7cqw,36px)!important}
+  .grid>.tile[data-tileid="brainflex"] .chessInfo{align-items:flex-start;gap:7px}
+  .grid>.tile[data-tileid="brainflex"] .chessInfo .chessSide{font-size:clamp(12px,8cqh,17px);letter-spacing:.08em}
+  .grid>.tile[data-tileid="brainflex"] .chessGoal{font-size:clamp(12px,7.5cqh,16px)}
+}
+.grid>.tile[data-tileid="brainflex"] .fivePreview{--fg:clamp(3px,1.5cqh,6px)}
+.grid>.tile[data-tileid="brainflex"] .fivePreview .fiveGrid,.grid>.tile[data-tileid="brainflex"] .fivePreview .fiveRow{gap:var(--fg)!important}
+.grid>.tile[data-tileid="brainflex"] .fivePreview .fiveCell{--fc:min(calc((100cqh - 5 * var(--fg)) / 6),calc((100cqw - 80px - 4 * var(--fg)) / 5),52px);width:var(--fc)!important;height:var(--fc)!important;border-radius:calc(var(--fc) * .24)!important;font-size:calc(var(--fc) * .5)!important}
+.grid>.tile[data-tileid="brainflex"] .sudokuPreview .sudokuGrid{width:min(100cqh,calc(100cqw - 80px),320px)!important}
+.grid>.tile[data-tileid="brainflex"] .sudokuPreview .sudokuCell{font-size:calc(min(100cqh,calc(100cqw - 80px),320px) / 6 * .44)!important}
+.grid>.tile[data-tileid="brainflex"] button.digitsPreview{gap:clamp(10px,6cqh,22px)!important}
+.grid>.tile[data-tileid="brainflex"] .digitsPreview .digitsTarget{font-size:min(30cqh,34cqw)!important}
+.grid>.tile[data-tileid="brainflex"] .digitsPreview .digitsChips{display:grid!important;grid-template-columns:repeat(3,auto);gap:clamp(6px,3cqh,14px) clamp(8px,4cqw,16px)!important}
+.grid>.tile[data-tileid="brainflex"] .digitsPreview .digitsChip{--dc:min(17cqh,20cqw,62px);width:var(--dc)!important;height:var(--dc)!important;min-width:0!important;min-height:0!important;font-size:calc(var(--dc) * .36)!important}
+/* In a one-column pop-up the game starts below the close button. */
+@media(max-width:759px){.tileFocusSurface .brainGames.isExpanded{padding-top:38px}}
+@container (min-aspect-ratio:3/2){
+  .grid>.tile[data-tileid="brainflex"] button.digitsPreview{flex-direction:row!important;gap:clamp(16px,8cqw,48px)!important}
+  .grid>.tile[data-tileid="brainflex"] .digitsPreview .digitsTarget{font-size:min(54cqh,24cqw)!important}
+  .grid>.tile[data-tileid="brainflex"] .digitsPreview .digitsChip{--dc:min(32cqh,12cqw,62px)}
+}
 </style>
 </head>
 <body>
@@ -5613,9 +5654,6 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
     contentHost.className="content"+(expanded?" expandedContent":"")+(edit?" locked":"");
   });
   useEffect(()=>()=>clearTimeout(closeTimer.current),[]);
-  /* cornerOutside = Library: tiles there never show a name, even while loading,
-     so every card keeps the exact same silhouette. */
-  const showLabel=!edit&&!cornerOutside&&!!contentState&&contentState!=="ready";
   /* ⤢ only appears when it earns its place: Recall's focused session always, otherwise
      only while this tile's preview — at the current size and zoom — is actually hiding
      something (expanded-only blocks, clamped text, collapsed rows). Birthdays opens
@@ -5632,11 +5670,10 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
       const gridStyle=getComputedStyle(grid),unit=parseFloat(gridStyle.gridAutoRows),gap=parseFloat(gridStyle.rowGap)||0;
       if(!Number.isFinite(unit)||unit<=0)return;
       fitPreview(tile,contentHost,true);
-      const style=getComputedStyle(tile),footer=tile.querySelector('.tileFoot'),head=tile.querySelector('.tilehead');
-      const headHeight=showLabel&&head?head.getBoundingClientRect().height+(parseFloat(getComputedStyle(head).marginBottom)||0):0;
+      const style=getComputedStyle(tile),footer=tile.querySelector('.tileFoot');
       const footerHeight=footer&&getComputedStyle(footer).position!=="absolute"?footer.getBoundingClientRect().height+(parseFloat(getComputedStyle(footer).marginTop)||0):0;
       const mountPadding=previewRef.current?parseFloat(getComputedStyle(previewRef.current).paddingTop)||0:0;
-      const needed=contentHost.getBoundingClientRect().height+mountPadding+headHeight+footerHeight+(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0)+2;
+      const needed=contentHost.getBoundingClientRect().height+mountPadding+footerHeight+(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0)+2;
       /* The tile never grows: when the content would need more rows than the
          module provides, the corner expand opens it in the pop-up instead. */
       const rows=tileRowSpan(needed,unit,gap,size.r);
@@ -5644,7 +5681,7 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
     });};
     measure();const observer=new ResizeObserver(measure);observer.observe(contentHost);observer.observe(grid);
     return()=>{cancelAnimationFrame(frame);observer.disconnect();};
-  },[expanded,size.r,size.c,cols,showLabel]);
+  },[expanded,size.r,size.c,cols]);
 
   const renderedRows=size.r;
   const span={"--tile-span-rows":renderedRows,"--tile-base-rows":size.r,gridColumn:"span "+tileCols,gridRow:"span "+renderedRows,...(place?{"--place-col":`${place.x+1} / span ${tileCols}`,"--place-row":`${place.y+1} / span ${renderedRows}`}:null),...(expanded&&previewHeight?{minHeight:previewHeight}:null)};
@@ -5652,7 +5689,9 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
     <section ref={tileRef} aria-label={label} data-tileid={id} data-family={size.family} data-expandable={canExpand||undefined} data-expanded={expanded||undefined} data-content-state={contentState} data-cols={tileCols} data-rows={size.r} data-placed={place?"":undefined} data-span-rows={renderedRows} className={"tile curatedTile enter"+(done?" completed":"")+(edit?" editing":"")+(lifted?" lift":"")+(cornerOutside?" cornerOutside":"")} style={{...t,...span}}>
       {topright&&!edit&&(cornerOutside?topright:<div className="topright">{topright}</div>)}
       <div className="tbody" onClick={!edit&&!expanded&&onTap?event=>{if(event.target.closest("button,a,input,textarea,select,label,[role=button]"))return;onTap(event);}:undefined}>
-        <div className={"tilehead"+(showLabel?"":" quietTileLabel")}><span className="lbl">{label}</span></div>
+        {/* A tile never shows its name, even while loading or after a problem: its colour and design
+           say what it is. The name stays for screen readers. */}
+        <div className="tilehead quietTileLabel"><span className="lbl">{label}</span></div>
         <div ref={previewRef} className="tileMount"/>
         {ReactDOM.createPortal(children,contentHost,id)}
       </div>
@@ -9517,7 +9556,8 @@ function ChessGame({onFinish,expanded,open,onUnavailable}){
         :<span key={sq} className={cls}><span className={"chessPiece "+(p?p.color:"")}>{glyph}</span></span>; })}
   </div>;
   const side=me==="w"?"White to play":"Black to play";
-  if(!expanded) return <button type="button" className="brainBoard chessPreview" onClick={open} aria-label={`Chess puzzle: ${side}. Open to play`}>{board}<span className="chessSide">{state.finished?"Solved":side}</span></button>;
+  const mate=(puzzle.themes||[]).map(t=>/^mateIn(\d)$/.exec(String(t))).find(Boolean), goal=mate?`Mate in ${mate[1]}`:null;
+  if(!expanded) return <button type="button" className="brainBoard chessPreview" onClick={open} aria-label={`Chess puzzle: ${side}${goal?", "+goal.toLowerCase():""}. Open to play`}>{board}<span className="chessInfo"><span className="chessSide">{state.finished?"Solved":side}</span>{goal&&!state.finished&&<span className="chessGoal">{goal}</span>}</span></button>;
   return <div className="brainPlay chessPlay">
     {board}
     <div className="chessSide big" aria-live="polite">{state.finished?(state.helped?"Done.":"Solved."):toMove===me?side:"…"}</div>
@@ -9532,7 +9572,6 @@ function BrainGameCard({done,onFinish}){
   const Game={digits:DigitsGame,five:FiveGame,sudoku:SudokuGame,chess:ChessGame}[game];
   return <div className={"brainFlexCard brainGames"+(expanded?" isExpanded":"")}>
     <BrainGearArt/>
-    <span className="brainFormat">{BRAIN_GAMES[game]}</span>
     <Game onFinish={()=>{ if(!done)onFinish(); }} expanded={expanded} open={open} onUnavailable={()=>setUnavailable(true)}/>
   </div>;
 }
