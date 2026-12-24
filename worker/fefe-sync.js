@@ -25,6 +25,7 @@ var RSS_FEEDS = [
 // Public page assets only. Never turn a URL into an unrestricted KV lookup.
 const DASHBOARD_ASSETS = new Map([
   ["/dashboard.webmanifest", "application/manifest+json; charset=utf-8"],
+  ["/sw.js", "text/javascript; charset=utf-8"],
   ["/assets/icons/favicon-32.png", "image/png"],
   ["/assets/icons/apple-touch-icon.png", "image/png"],
   ["/assets/icons/dashboard-192.png", "image/png"],
@@ -692,8 +693,88 @@ function mergeDailySnapshot(current, incoming) {
 // One object owns all shared dates; account objects own a person's daily lessons
 // and snapshot. The promise queue covers external I/O, where DO input gates alone
 // do not prevent a second request from entering. Durable records survive restarts.
+/* ================= reminder (web push) ================= */
+// One reminder a day at the time you choose, sent only when the day isn't kept yet. Web Push
+// (RFC 8030) with VAPID (RFC 8292) and an aes128gcm payload (RFC 8291), on WebCrypto only.
+// Each account keeps its own VAPID keys, its devices' subscriptions, the time and time zone,
+// and what the app last said about the day (kept, what is left, the streak).
+const PUSH_HOSTS = ["push.apple.com", "fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com"];
+const PUSH_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const b64uEncode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function b64uDecode(text) {
+  try { const s = String(text).replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(s + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)); }
+  catch { return new Uint8Array(0); }
+}
+const joinBytes = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+const utf8 = text => new TextEncoder().encode(text);
+function pushEndpointOk(endpoint) {
+  try { const u = new URL(endpoint); return u.protocol === "https:" && PUSH_HOSTS.some(h => u.hostname === h || u.hostname.endsWith("." + h)); }
+  catch { return false; }
+}
+function pushZone(tz) { try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return tz; } catch { return "UTC"; } }
+function zoneParts(ts, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ts)).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, min: +p.minute, s: +p.second };
+}
+const zoneOffset = (ts, tz) => { const p = zoneParts(ts, tz); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.min, p.s) - Math.floor(ts / 1000) * 1000; };
+// The next moment after `now` when the clock in `tz` shows `time` (daylight saving included).
+function nextReminderAt(now, time, tz) {
+  const [hh, mm] = time.split(":").map(Number), p = zoneParts(now, tz);
+  for (let add = 0; add < 3; add++) {
+    const guess = Date.UTC(p.y, p.m - 1, p.d + add, hh, mm);
+    const at = guess - zoneOffset(guess - zoneOffset(guess, tz), tz);
+    if (at > now + 30000) return at;
+  }
+  return now + 86400000;
+}
+const shiftDay = (key, n) => { const d = new Date(key + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// The app's day turns at 1am local, so a reminder at 00:30 still belongs to the day before.
+function reminderDay(ts, tz) { const p = zoneParts(ts - 3600000, tz); return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`; }
+// What is left today when the app said so, else how many new ones wait; the streak at stake on top.
+function reminderMessage(day, report, n) {
+  const today = report && report.day === day ? report : null, yesterday = report && report.day === shiftDay(day, -1) && report.kept ? report : null;
+  const streak = today ? today.streak : yesterday ? yesterday.streak : 0, left = today ? today.left : [];
+  const list = left.length > 3 ? `${left.slice(0, 2).join(", ")} and ${left.length - 2} more` : left.length > 1 ? `${left.slice(0, -1).join(", ")} and ${left[left.length - 1]}` : left[0];
+  return { title: streak >= 2 ? `Keep your ${streak}-day streak` : "Today", body: list ? `${list} left` : today ? "The day isn't kept yet" : `${n || 3} new to learn today`, tag: "day", url: "./#/dashboard" };
+}
+async function hkdf(salt, ikm, info, bytes) {
+  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, key, bytes * 8));
+}
+async function encryptPush(text, p256dh, auth) {
+  const uaPublic = b64uDecode(p256dh), authSecret = b64uDecode(auth);
+  const local = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", local.publicKey));
+  const ua = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: ua }, local.privateKey, 256));
+  const ikm = await hkdf(authSecret, secret, joinBytes(utf8("WebPush: info\u0000"), uaPublic, asPublic), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, utf8("Content-Encoding: aes128gcm\u0000"), 16), nonce = await hkdf(salt, ikm, utf8("Content-Encoding: nonce\u0000"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, joinBytes(utf8(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt); new DataView(head.buffer).setUint32(16, 4096); head[20] = asPublic.length;
+  return joinBytes(head, asPublic, sealed);
+}
+async function vapidKeys() {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  return { publicKey: b64uEncode(await crypto.subtle.exportKey("raw", pair.publicKey)), privateJwk: await crypto.subtle.exportKey("jwk", pair.privateKey) };
+}
+async function vapidHeader(endpoint, keys, subject) {
+  const part = obj => b64uEncode(utf8(JSON.stringify(obj)));
+  const unsigned = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: subject || "https://fefe-sync.fefedashboard.workers.dev" });
+  const key = await crypto.subtle.importKey("jwk", keys.privateJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8(unsigned));
+  return `vapid t=${unsigned}.${b64uEncode(signature)}, k=${keys.publicKey}`;
+}
+// The push service's status: 201 delivered, 404/410 the device is gone, anything else retried tomorrow.
+async function sendPush(sub, message, keys, subject) {
+  const body = await encryptPush(JSON.stringify(message), sub.p256dh, sub.auth);
+  const response = await fetch(sub.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(sub.endpoint, keys, subject), TTL: "14400", Urgency: "normal", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream" }, body });
+  return response.status;
+}
+
 class DailyCoordinator {
-  constructor(state, env) { this.storage = protectedDailyStorage(state.storage); this.env = env; this.queue = Promise.resolve(); this.waitUntil = state.waitUntil ? state.waitUntil.bind(state) : promise => promise.catch(() => {}); }
+  constructor(state, env) { this.raw = state.storage; this.storage = protectedDailyStorage(state.storage); this.env = env; this.queue = Promise.resolve(); this.waitUntil = state.waitUntil ? state.waitUntil.bind(state) : promise => promise.catch(() => {}); }
   fetch(request) {
     const work = this.queue.then(() => this.handle(request));
     this.queue = work.catch(() => {});
@@ -708,8 +789,9 @@ class DailyCoordinator {
       if (path === "/personal") return await this.personal(body);
       if (path === "/account") return await this.account(body);
       if (path === "/memory") return await this.memory(body);
-      if (path === "/delete") { await this.storage.deleteAll(); await this.storage.put("deleted", true); return sharedJson({ ok: true }); }
-      if (path === "/activate") { await this.storage.deleteAll(); return sharedJson({ ok: true }); }
+      if (path === "/push") return await this.push(body);
+      if (path === "/delete") { await this.stopReminder(); await this.storage.deleteAll(); await this.storage.put("deleted", true); return sharedJson({ ok: true }); }
+      if (path === "/activate") { await this.stopReminder(); await this.storage.deleteAll(); return sharedJson({ ok: true }); }
       return sharedJson({ error: "Not found" }, 404);
     } catch (error) {
       if (path.startsWith("/auth/")) return sharedJson({ error: "The account service is temporarily unavailable. Please try again.", code: "auth_service_unavailable" }, 503);
@@ -722,6 +804,77 @@ class DailyCoordinator {
       }
       return sharedJson({ error: problem.message, code: problem.state }, 503);
     }
+  }
+  /* ---- the daily reminder ---- */
+  async push(body) {
+    const op = body.op, subs = await this.storage.get("push:subs") || [];
+    let keys = await this.storage.get("push:vapid");
+    if (!keys) { keys = await vapidKeys(); await this.storage.put("push:vapid", keys); }
+    const cfg = { time: "20:00", tz: "UTC", n: 3, ...(await this.storage.get("push:cfg") || {}) };
+    if (PUSH_TIME.test(body.time)) cfg.time = body.time;
+    if (typeof body.tz === "string") cfg.tz = pushZone(body.tz);
+    if (Number.isInteger(body.n) && body.n >= 1 && body.n <= 20) cfg.n = body.n;
+    if (typeof body.origin === "string" && /^https:\/\//.test(body.origin)) cfg.origin = body.origin;
+    if (op === "key") return sharedJson({ publicKey: keys.publicKey, time: cfg.time, devices: subs.length });
+    if (op === "subscribe") {
+      const sub = parseObject(body.sub), k = parseObject(sub.keys);
+      if (!pushEndpointOk(sub.endpoint) || b64uDecode(k.p256dh).length !== 65 || b64uDecode(k.auth).length !== 16) return sharedJson({ error: "This device can't take notifications." }, 400);
+      const next = [...subs.filter(x => x.endpoint !== sub.endpoint), { endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, at: Date.now() }].slice(-5);
+      await this.storage.put({ "push:subs": next, "push:cfg": cfg });
+      await this.armReminder(cfg);
+      const status = body.quiet === true ? 0 : await sendPush(next[next.length - 1], { title: "Reminder on", body: `${cfg.time}, only if the day isn't kept`, tag: "day-on", url: "./#/dashboard" }, keys, cfg.origin).catch(() => 0);
+      return sharedJson({ ok: true, active: true, time: cfg.time, delivered: status >= 200 && status < 300 });
+    }
+    if (op === "unsubscribe") {
+      const next = subs.filter(x => x.endpoint !== body.endpoint);
+      await this.storage.put("push:subs", next);
+      if (!next.length) await this.stopReminder();
+      return sharedJson({ ok: true, active: next.length > 0 });
+    }
+    if (op === "config") {
+      await this.storage.put("push:cfg", cfg);
+      if (subs.length) await this.armReminder(cfg);
+      return sharedJson({ ok: true, active: subs.length > 0, time: cfg.time });
+    }
+    if (op === "day") {
+      if (!validDate(body.day)) return sharedJson({ error: "Invalid date" }, 400);
+      const left = (Array.isArray(body.left) ? body.left : []).filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 24)).slice(0, 12);
+      const report = { day: body.day, kept: body.kept === true, left, streak: Math.max(0, Math.min(100000, Math.floor(Number(body.streak) || 0))) };
+      await this.storage.put({ "push:day": report, "push:cfg": cfg });
+      return sharedJson({ ok: true, active: subs.length > 0 });
+    }
+    return sharedJson({ error: "Unknown request." }, 400);
+  }
+  async armReminder(cfg) {
+    if (!this.raw || typeof this.raw.setAlarm !== "function") return;
+    try { await this.raw.setAlarm(nextReminderAt(Date.now(), cfg.time, cfg.tz)); }
+    catch { throw dailyFailure("server_storage_error"); }
+  }
+  async stopReminder() {
+    if (this.raw && typeof this.raw.deleteAlarm === "function") await this.raw.deleteAlarm().catch(() => {});
+  }
+  alarm() {
+    const work = this.queue.then(() => this.remind());
+    this.queue = work.catch(() => {});
+    return work;
+  }
+  // At the chosen time: nothing if the day is kept or was already reminded, else one message to
+  // every device; a device the push service no longer knows is dropped. Then the next day.
+  async remind() {
+    const subs = await this.storage.get("push:subs") || [], cfg = await this.storage.get("push:cfg"), keys = await this.storage.get("push:vapid");
+    if (!subs.length || !cfg || !keys) return;
+    const day = reminderDay(Date.now(), cfg.tz), report = await this.storage.get("push:day"), sent = await this.storage.get("push:sent");
+    let left = subs;
+    if (sent !== day && !(report && report.day === day && report.kept)) {
+      const message = reminderMessage(day, report, cfg.n), gone = new Set();
+      for (const sub of subs) {
+        const status = await sendPush(sub, message, keys, cfg.origin).catch(() => 0);
+        if (status === 404 || status === 410) gone.add(sub.endpoint);
+      }
+      left = subs.filter(x => !gone.has(x.endpoint));
+      await this.storage.put({ "push:sent": day, "push:subs": left });
+    }
+    if (left.length) await this.armReminder(cfg);
   }
   async shared({ date, keys: requested, generate }) {
     if (!validDate(date)) return sharedJson({ error: "Invalid date" }, 400);
@@ -948,6 +1101,14 @@ var index_default = {
       }
       return sharedJson({ error: "Method not allowed" }, 405);
     }
+    if (url.pathname === "/push") {
+      const account = await authAccount(env, request); if (account?.unavailable) return account.response; if (!account) return sharedJson({ error: "Not signed in" }, 401);
+      const stub = coordinator(env, "account:" + account.email);
+      if (!stub) return sharedJson({ error: "Reminders need the server update.", code: "server_unconfigured" }, 503);
+      const body = request.method === "GET" ? { op: "key" } : request.method === "POST" ? await request.json().catch(() => null) : null;
+      if (!body || typeof body !== "object" || typeof body.op !== "string") return sharedJson({ error: "Invalid request." }, 400);
+      return stub.fetch("https://daily.internal/push", { method: "POST", body: JSON.stringify({ ...body, origin: url.origin }) });
+    }
     if (url.pathname === "/account/data") {
       const account = await authAccount(env, request); if (account?.unavailable) return account.response; if (!account) return sharedJson({ error: "Not signed in" }, 401);
       const key = `account:${account.email}`;
@@ -1034,5 +1195,10 @@ var index_default = {
 };
 export {
   index_default as default,
-  DailyCoordinator
+  DailyCoordinator,
+  nextReminderAt,
+  reminderDay,
+  reminderMessage,
+  encryptPush,
+  pushEndpointOk
 };

@@ -11,6 +11,7 @@ const output = resolve(root, 'backups/dashboard-public-kv.json');
 const publicFiles = [
   ['index.html', '__html__'],
   ['dashboard.webmanifest', 'asset:/dashboard.webmanifest'],
+  ['sw.js', 'asset:/sw.js'],
   ['assets/icons/favicon-32.png', 'asset:/assets/icons/favicon-32.png'],
   ['assets/icons/apple-touch-icon.png', 'asset:/assets/icons/apple-touch-icon.png'],
   ['assets/icons/dashboard-192.png', 'asset:/assets/icons/dashboard-192.png'],
@@ -20,7 +21,7 @@ const publicFiles = [
 
 if (process.argv.includes('--help')) {
   console.log('Usage: node worker/prepare-dashboard-assets.mjs');
-  console.log('Prepares seven public files in backups/dashboard-public-kv.json; does not publish.');
+  console.log('Prepares eight public files in backups/dashboard-public-kv.json; does not publish.');
 } else {
   try {
     if (process.argv.length > 2) throw new Error('Unknown argument. Use --help.');

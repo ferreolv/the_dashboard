@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 
 // Import the deployable module directly, without a build step or cloud account.
 const source = await readFile(new URL("./fefe-sync.js", import.meta.url), "utf8");
-const { default: worker, DailyCoordinator } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+const { default: worker, DailyCoordinator, nextReminderAt, reminderDay, reminderMessage, pushEndpointOk } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 const date = new Date().toISOString().slice(0, 10);
 const word = { term_en: "lucid", def_en: "clear", term_fr: "lucide", quiz: { options: ["clear", "dark"], answer: 0 } };
 const philo = { theme: "Free will", question: "Can responsibility survive determinism?" };
@@ -21,6 +21,10 @@ class Storage {
     else this.values.set(key, structuredClone(value));
   }
   async deleteAll() { this.fault?.("deleteAll"); this.values.clear(); }
+  alarm = null;
+  async setAlarm(at) { this.alarm = at; }
+  async getAlarm() { return this.alarm; }
+  async deleteAlarm() { this.alarm = null; }
   async delete(key) { this.fault?.("delete", key); return this.values.delete(key); }
   async list({ prefix = "" } = {}) { this.fault?.("list", prefix); return new Map([...this.values].filter(([key]) => key.startsWith(prefix)).sort(([a], [b]) => a < b ? -1 : 1).map(([key, value]) => [key, structuredClone(value)])); }
 }
@@ -44,7 +48,7 @@ function environment(tiles = ["word", "philo"]) {
       return { fetch: (url, init) => instances.get(name).fetch(new Request(url, init)) };
     }
   };
-  return { env, storage, restart: () => instances.clear() };
+  return { env, storage, restart: () => instances.clear(), instance: name => instances.get(name) };
 }
 function provider(handler = () => null) {
   const calls = [];
@@ -610,4 +614,111 @@ test("forgetting an idea removes its links; unlink removes one link; bad changes
     assert.equal((await request(env, "/memory", { ops }, true)).code, 400);
   assert.equal((await request(env, "/memory", { ops: [{ op: "idea", id: memId(4), text: "x".repeat(401) }] }, true)).code, 400);
   assert.equal((await request(env, "/memory", undefined, true)).data.ideas.length, 2, "a refused batch changes nothing");
+});
+
+/* ---- the daily reminder ---- */
+const subtle = globalThis.crypto.subtle;
+const b64u = bytes => Buffer.from(bytes).toString("base64url");
+async function hkdfBits(salt, ikm, info, n) { return new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, await subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), n * 8)); }
+// A device the way a browser holds it: its own key pair and auth secret, and how it opens a message.
+async function pushDevice(host = "web.push.apple.com") {
+  const pair = await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const raw = new Uint8Array(await subtle.exportKey("raw", pair.publicKey)), auth = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const sub = { endpoint: `https://${host}/push/${Math.random().toString(36).slice(2)}`, keys: { p256dh: b64u(raw), auth: b64u(auth) } };
+  async function open(body) {
+    const bytes = new Uint8Array(body), salt = bytes.slice(0, 16), idlen = bytes[20], server = bytes.slice(21, 21 + idlen), sealed = bytes.slice(21 + idlen);
+    assert.equal(new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), 4096);
+    const secret = new Uint8Array(await subtle.deriveBits({ name: "ECDH", public: await subtle.importKey("raw", server, { name: "ECDH", namedCurve: "P-256" }, false, []) }, pair.privateKey, 256));
+    const ikm = await hkdfBits(auth, secret, Buffer.concat([Buffer.from("WebPush: info\0"), raw, server]), 32);
+    const cek = await hkdfBits(salt, ikm, Buffer.from("Content-Encoding: aes128gcm\0"), 16), nonce = await hkdfBits(salt, ikm, Buffer.from("Content-Encoding: nonce\0"), 12);
+    const plain = new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: nonce }, await subtle.importKey("raw", cek, "AES-GCM", false, ["decrypt"]), sealed));
+    assert.equal(plain[plain.length - 1], 2, "a single, last record");
+    return JSON.parse(Buffer.from(plain.slice(0, -1)).toString("utf8"));
+  }
+  return { sub, open };
+}
+async function vapidValid(header, endpoint) {
+  const [, token, key] = header.match(/^vapid t=([^,]+), k=(.+)$/);
+  const [head, claims, signature] = token.split(".");
+  const body = JSON.parse(Buffer.from(claims, "base64url").toString());
+  assert.equal(JSON.parse(Buffer.from(head, "base64url").toString()).alg, "ES256");
+  assert.equal(body.aud, new URL(endpoint).origin);
+  assert.ok(body.exp > Date.now() / 1000 && body.exp <= Date.now() / 1000 + 24 * 3600, "expires within a day");
+  assert.match(body.sub, /^https:\/\//);
+  const publicKey = await subtle.importKey("raw", Buffer.from(key, "base64url"), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+  return subtle.verify({ name: "ECDSA", hash: "SHA-256" }, publicKey, Buffer.from(signature, "base64url"), Buffer.from(head + "." + claims));
+}
+function pushService(status = () => 201) {
+  const sent = [];
+  globalThis.fetch = async (url, init) => { sent.push({ url, headers: init.headers, body: init.body }); return new Response(null, { status: status(url) }); };
+  return sent;
+}
+
+test("the reminder: only push services, a confirmation, then one message a day while it isn't kept", async () => {
+  const { env, instance } = environment(), phone = await pushDevice(), laptop = await pushDevice("fcm.googleapis.com"), sent = pushService();
+  assert.equal((await request(env, "/push", undefined, false)).code, 401, "signed in only");
+  const { data: key } = await request(env, "/push", undefined, true);
+  assert.equal(Buffer.from(key.publicKey, "base64url").length, 65, "a P-256 public key for the browser");
+  assert.equal((await request(env, "/push", { op: "subscribe", sub: { ...phone.sub, endpoint: "https://example.test/push/1" } }, true)).code, 400, "not a push service");
+  assert.equal((await request(env, "/push", { op: "subscribe", sub: { endpoint: phone.sub.endpoint, keys: { p256dh: "x", auth: "y" } } }, true)).code, 400, "keys must be real");
+  const on = await request(env, "/push", { op: "subscribe", sub: phone.sub, time: "20:30", tz: "Europe/Paris", n: 4 }, true);
+  assert.equal(on.data.active, true); assert.equal(on.data.delivered, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, phone.sub.endpoint);
+  assert.equal(sent[0].headers["Content-Encoding"], "aes128gcm");
+  assert.ok(await vapidValid(sent[0].headers.Authorization, phone.sub.endpoint), "signed with the account's key");
+  assert.deepEqual(await phone.open(sent[0].body), { title: "Reminder on", body: "20:30, only if the day isn't kept", tag: "day-on", url: "./#/dashboard" });
+  await request(env, "/push", { op: "subscribe", sub: laptop.sub }, true);
+  const store = instance("account:reader@example.test").raw;
+  const local = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date(store.alarm));
+  assert.equal(local, "20:30", "the alarm is at the chosen time, Paris time");
+  assert.ok(store.alarm > Date.now() && store.alarm <= Date.now() + 86400000 + 3600000);
+
+  const day = reminderDay(Date.now(), "Europe/Paris"), coordinatorOf = instance("account:reader@example.test");
+  await request(env, "/push", { op: "day", day, kept: true, left: [], streak: 5 }, true);
+  sent.length = 0; await coordinatorOf.alarm();
+  assert.equal(sent.length, 0, "a kept day gets nothing");
+  assert.ok(store.alarm > Date.now(), "and the next day is set");
+  await request(env, "/push", { op: "day", day, kept: false, left: ["History", "Art"], streak: 12 }, true);
+  await coordinatorOf.alarm();
+  assert.equal(sent.length, 2, "every device");
+  assert.deepEqual(await phone.open(sent[0].body), { title: "Keep your 12-day streak", body: "History and Art left", tag: "day", url: "./#/dashboard" });
+  assert.deepEqual(await laptop.open(sent[1].body), await phone.open(sent[0].body));
+  sent.length = 0; await coordinatorOf.alarm();
+  assert.equal(sent.length, 0, "once a day");
+
+  await store.put("push:sent", "2000-01-01");
+  globalThis.fetch = async (url, init) => { sent.push({ url, headers: init.headers, body: init.body }); return new Response(null, { status: url === phone.sub.endpoint ? 410 : 201 }); };
+  await coordinatorOf.alarm();
+  assert.deepEqual((await store.get("push:subs")).map(x => x.endpoint), [laptop.sub.endpoint], "a device the push service forgot is dropped");
+  const off = await request(env, "/push", { op: "unsubscribe", endpoint: laptop.sub.endpoint }, true);
+  assert.equal(off.data.active, false);
+  assert.equal(store.alarm, null, "no devices, no alarm");
+});
+
+test("the reminder time follows the local clock, daylight saving included", () => {
+  const at = (iso, time, tz) => new Date(nextReminderAt(Date.parse(iso), time, tz)).toISOString();
+  assert.equal(at("2026-03-28T12:00:00Z", "20:00", "Europe/Paris"), "2026-03-28T19:00:00.000Z", "winter: UTC+1");
+  assert.equal(at("2026-03-28T20:00:00Z", "20:00", "Europe/Paris"), "2026-03-29T18:00:00.000Z", "the clocks went forward: UTC+2");
+  assert.equal(at("2026-11-01T12:00:00Z", "08:15", "America/New_York"), "2026-11-01T13:15:00.000Z", "the morning the clocks went back: UTC-5");
+  assert.equal(at("2026-10-31T13:00:00Z", "08:15", "America/New_York"), "2026-11-01T13:15:00.000Z", "set the day before, at UTC-4");
+  assert.equal(at("2026-06-01T10:00:00Z", "23:59", "Asia/Tokyo"), "2026-06-01T14:59:00.000Z");
+  assert.equal(at("2026-06-01T10:00:00Z", "20:00", "UTC"), "2026-06-01T20:00:00.000Z");
+  assert.equal(reminderDay(Date.parse("2026-06-01T22:30:00Z"), "Europe/Paris"), "2026-06-01", "00:30 still belongs to the day before");
+  assert.equal(reminderDay(Date.parse("2026-06-01T23:30:00Z"), "Europe/Paris"), "2026-06-02");
+});
+
+test("the reminder says what is left, or how many new ones wait", () => {
+  assert.deepEqual(reminderMessage("2026-06-02", { day: "2026-06-02", kept: false, left: ["Word"], streak: 1 }, 3), { title: "Today", body: "Word left", tag: "day", url: "./#/dashboard" });
+  assert.equal(reminderMessage("2026-06-02", { day: "2026-06-02", kept: false, left: ["A", "B", "C", "D"], streak: 3 }, 3).body, "A, B and 2 more left");
+  assert.equal(reminderMessage("2026-06-02", { day: "2026-06-02", kept: false, left: ["A", "B", "C"], streak: 3 }, 3).body, "A, B and C left");
+  const notOpened = reminderMessage("2026-06-02", { day: "2026-06-01", kept: true, left: [], streak: 9 }, 4);
+  assert.equal(notOpened.title, "Keep your 9-day streak", "yesterday was kept: the run is at stake");
+  assert.equal(notOpened.body, "4 new to learn today", "the day stays a surprise");
+  assert.equal(reminderMessage("2026-06-02", { day: "2026-05-30", kept: true, left: [], streak: 9 }, 3).title, "Today", "an older run is already gone");
+  assert.equal(pushEndpointOk("https://web.push.apple.com/abc"), true);
+  assert.equal(pushEndpointOk("https://fcm.googleapis.com/fcm/send/abc"), true);
+  assert.equal(pushEndpointOk("http://fcm.googleapis.com/x"), false);
+  assert.equal(pushEndpointOk("https://evilpush.apple.com.example/x"), false);
+  assert.equal(pushEndpointOk("https://localhost/x"), false);
 });

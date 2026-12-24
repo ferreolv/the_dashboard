@@ -2647,6 +2647,25 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 .insCell.pending::before{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
 .insCell.future::before{background:rgba(40,52,64,.05)}
 .insCell.off::before{opacity:0}
+.yrCard{container-type:inline-size;margin-top:20px;padding-top:16px;border-top:1px solid rgba(40,52,64,.08)}
+.yrHead{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.yrYear{font:850 15px/1 'Nunito',sans-serif;color:#1f2a33;letter-spacing:-.01em}
+.yrCount{margin-left:auto;font:700 12px/1 'Nunito',sans-serif;color:rgba(31,42,51,.55)}
+.yrCount b{font-size:15px;font-weight:850;color:#1f2a33}
+.yrStep{display:grid;place-items:center;width:24px!important;height:24px!important;min-width:24px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(31,42,51,.06)!important;color:#1f2a33!important;font:800 15px/1 'Nunito',sans-serif!important;cursor:pointer}
+.yrStep:disabled{opacity:.3;cursor:default}
+.yrHalves{display:flex;gap:10px}
+.yrHalf{flex:1 1 0;min-width:0}
+.yrMonths{display:grid;grid-template-columns:repeat(var(--weeks),1fr);gap:2px;height:12px;margin-bottom:3px;font:750 9px/12px 'Nunito',sans-serif;color:rgba(31,42,51,.45);white-space:nowrap}
+.yrGrid{display:grid;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(var(--weeks),1fr);grid-auto-flow:column;gap:2px}
+.yrDay{display:block;aspect-ratio:1;border-radius:2px;background:rgba(40,52,64,.075)}
+.yrDay.out{background:none}
+.yrDay.future,.yrDay.before{background:rgba(40,52,64,.03)}
+.yrDay.kept{background:#FF7A45}
+.yrDay.gold{background:#F2A900}
+.yrDay.ice{background:#8FD0F2}
+.yrDay.today{box-shadow:inset 0 0 0 1.5px #FF7A45;background:none}
+@container (max-width:520px){.yrHalves{flex-direction:column;gap:12px}.yrGrid,.yrMonths{gap:2.5px}}
 .insCell.joinL::after,.insCell.joinR::after{content:"";position:absolute;top:50%;height:5px;margin-top:-2.5px;background:var(--c);z-index:0}
 .insCell.joinL::after{left:0;right:50%}
 .insCell.joinR.joinL::after{left:0;right:0}
@@ -3755,6 +3774,7 @@ button.insDayCell{cursor:pointer}
 .setSwitch.on i{transform:translateX(20px)}
 .setSwitch:disabled{opacity:.5}
 .setDot{flex:none;width:9px;height:9px;border-radius:50%;background:#C4CBD2}
+.setTime{width:132px}
 .setTileDot{display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;vertical-align:1px}
 .setDot.ok{background:#22B573}.setDot.warn{background:#F59E0B}.setDot.bad{background:#E5484D}
 .setFoot{margin:8px 16px 0;font-size:12.5px;font-weight:650;line-height:1.45;color:#76828d}
@@ -3939,6 +3959,9 @@ const SYNC_URL="https://fefe-sync.fefedashboard.workers.dev";
    These tiles then need no personal API key. Set to "" to disable and fall back to per-user
    generation. Weather, academic, and philosophy chat stay per-user. */
 const SHARED_URL="https://fefe-sync.fefedashboard.workers.dev";
+const REMINDER_TIME=/^([01]\d|2[0-3]):[0-5]\d$/;
+const deviceZone=()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"; }catch{ return "UTC"; } };
+const b64uBytes=t=>{ const s=String(t).replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)); };
 const SHARED_KEYS=new Set(["word","worth","spanish","german","music","world","philo","history"]);
 /* Garmin (and any scripted health source) push daily summaries to this token-keyed
    store; the dashboard pulls them in on load and merges into the local health log.
@@ -5096,6 +5119,7 @@ const AppIcon=({name})=>{ const paths={sparkle:<><path d="M12 3l1.15 3.1L16 7.5l
 const SETTINGS_SECTIONS=[
   {id:"account",label:"Account",icon:"person",color:"#5B6CF0"},
   {id:"tiles",label:"Tiles",icon:"grid",color:"#8B5CF6"},
+  {id:"notifications",label:"Notifications",icon:"bell",color:"#F25C54"},
   {id:"appearance",label:"Appearance",icon:"palette",color:"#E85C87"},
   {id:"location",label:"Location",icon:"pin",color:"#1595B8"},
   {id:"daily",label:"Daily content",icon:"sparkle",color:"#E6902E"},
@@ -5110,6 +5134,7 @@ const SET_ICONS={
   plug:<><path d="M9 3.5v4.5M15 3.5v4.5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8ZM12 17v3.5"/></>,
   box:<><path d="M4 7.5 12 3.5l8 4v9L12 20.5l-8-4v-9Z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></>,
   grid:<><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></>,
+  bell:<><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14l1.5-2Z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></>,
   chevron:<path d="m9.5 6 6 6-6 6"/>,
   back:<path d="m14.5 6-6 6 6 6"/>
 };
@@ -6802,6 +6827,53 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const statsSummary=activeNow.has("stats")?(()=>{
     const current=strictStreak(streakDay); return {current,best:Math.max(current,bestStreak(streakDay)),year:keptThisYear()};
   })():{current:0,best:0,year:0};
+  /* ---- the daily reminder: this device's notifications, the time (synced) and the day report ---- */
+  const pushSupported="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const [reminderOn,setReminderOn]=useState(()=>load("reminderOn",false)===true);
+  const [reminderTime,setReminderTime]=useState(()=>{ const t=load("reminderTime","20:00"); return REMINDER_TIME.test(t)?t:"20:00"; });
+  const [pushHere,setPushHere]=useState(pushSupported?"checking":"unsupported");
+  const [pushNote,setPushNote]=useState("");
+  const reminderTimer=useRef(null);
+  const pushCall=async body=>{ const token=getAccountToken(); if(!token) throw new Error("account");
+    const r=await fetch(SHARED_URL+"/push",{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",signal:AbortSignal.timeout(15000)});
+    const data=await r.json().catch(()=>({})); if(!r.ok) throw new Error(data.code||"server"); return data; };
+  const pushSubscription=async()=>{ const reg=await navigator.serviceWorker.getRegistration(); return reg?reg.pushManager.getSubscription():null; };
+  useEffect(()=>{ if(!pushSupported) return; let live=true;
+    pushSubscription().then(sub=>{ if(live) setPushHere(h=>h==="busy"?h:Notification.permission==="denied"?"denied":sub?"on":"off"); }).catch(()=>{ if(live) setPushHere(h=>h==="busy"?h:"off"); });
+    return ()=>{ live=false; }; },[page,settingsSection]);
+  const pushEnable=async()=>{
+    if(!getAccountToken()){ setPushNote("Sign in first."); return; }
+    setPushHere("busy"); setPushNote("");
+    try{
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted"){ setPushHere(permission==="denied"?"denied":"off"); return; }
+      await navigator.serviceWorker.register("sw.js"); const reg=await navigator.serviceWorker.ready;
+      const {publicKey}=await pushCall(), key=b64uBytes(publicKey);
+      let sub=await reg.pushManager.getSubscription();
+      const held=sub&&sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
+      if(sub&&held&&(held.length!==key.length||held.some((b,i)=>b!==key[i]))){ await sub.unsubscribe(); sub=null; }
+      if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      await pushCall({op:"subscribe",sub:sub.toJSON(),time:reminderTime,tz:deviceZone(),n:Math.max(1,todayDraw.length)});
+      setPushHere("on"); setReminderOn(true); save("reminderOn",true);
+    }catch(e){ setPushHere("off"); setPushNote(e&&e.message==="account"?"Sign in first.":"Couldn't turn it on. Try again."); }
+  };
+  const pushDisable=async()=>{
+    setPushHere("busy"); setPushNote("");
+    try{ const sub=await pushSubscription();
+      if(sub){ const endpoint=sub.endpoint; await sub.unsubscribe().catch(()=>{}); const r=await pushCall({op:"unsubscribe",endpoint}).catch(()=>null); if(r&&r.active===false){ setReminderOn(false); save("reminderOn",false); } }
+      setPushHere("off");
+    }catch{ setPushHere("on"); setPushNote("Couldn't turn it off. Try again."); }
+  };
+  const pickReminderTime=t=>{ if(!REMINDER_TIME.test(t)) return; setReminderTime(t); save("reminderTime",t); setPushNote("");
+    clearTimeout(reminderTimer.current); if(reminderOn) reminderTimer.current=setTimeout(()=>pushCall({op:"config",time:t,tz:deviceZone()}).catch(()=>setPushNote("Couldn't save the time. Try again.")),900); };
+  /* what the reminder needs to know about today, sent when it changes; a device the server lost is added back quietly */
+  const reminderLeft=[...todayDraw.filter(id=>!ritualDoneOn(todayKey,id)).map(id=>KNOWLEDGE_NAMES[id]||id),...(activeNow.has("recall")&&!ritualDoneOn(todayKey,"recall")?["Recall"]:[])];
+  const reminderReport=JSON.stringify({day:todayKey,kept:keptToday,left:reminderLeft,streak:strictStreak(streakDay),n:Math.max(1,todayDraw.length)});
+  useEffect(()=>{ if(!reminderOn||!getAccountToken()) return;
+    const t=setTimeout(()=>{ pushCall({op:"day",...JSON.parse(reminderReport),tz:deviceZone()}).then(async r=>{ if(!r||r.active!==false) return;
+      const sub=pushHere==="on"?await pushSubscription().catch(()=>null):null;
+      if(sub) pushCall({op:"subscribe",quiet:true,sub:sub.toJSON(),time:reminderTime,tz:deviceZone()}).catch(()=>{}); else { setReminderOn(false); save("reminderOn",false); } }).catch(()=>{}); },2500);
+    return ()=>clearTimeout(t); },[reminderOn,reminderReport]);
   /* Each tile's own record, for its pop-up: the tile's done-per-day rule, the
      current and best runs, the 30-day rate and the total. Worked out only when asked. */
   const STAT_LABELS={goals:"Goals",habits:"Habits",pushups:"Push-ups",breathing:"Breathe",note:"Note",recall:"Recall",sustain:"Sustainability",country:"Country",art:"Art"};
@@ -7003,7 +7075,13 @@ function App({forceSignIn=false,initialAuthMode="login"}){
         const tileRow=t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeTiles.includes(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>;
         const perDay=Math.min(knowledgePerDay,Math.max(1,knowledgePool.length));
         const showTile=(id,on)=>{ setTileActive(id,on); if(on&&SHARED_KEYS.has(id)&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{}); };
+        const ios=typeof navigator.standalone==="boolean";
+        const pushFoot=pushNote||(pushHere==="unsupported"?(ios?"Open the app from your Home Screen to turn this on.":"This browser can't show notifications."):pushHere==="denied"?"Notifications are blocked for this app in your settings.":null);
         const panes={
+          notifications:<SetGroup foot={pushFoot}>
+            <SetRow label="Daily reminder" htmlFor="reminder-on"><SetSwitch id="reminder-on" label="Daily reminder" checked={pushHere==="on"} disabled={!["on","off"].includes(pushHere)} onChange={on=>on?pushEnable():pushDisable()}/></SetRow>
+            <SetRow label="Time" htmlFor="reminder-time"><input id="reminder-time" type="time" className="setInput setTime" value={reminderTime} onChange={e=>pickReminderTime(e.target.value)}/></SetRow>
+          </SetGroup>,
           tiles:<><SetGroup label="Knowledge" foot="Today's knowledge and Recall keep the streak.">
             <SetRow label="A day" htmlFor="knowledge-per-day"><select id="knowledge-per-day" className="setSelect" value={perDay} disabled={knowledgePool.length<2} onChange={e=>{ const v=Number(e.target.value); setKnowledgePerDay(v); save("knowledgePerDay",v); }}>{Array.from({length:Math.max(1,knowledgePool.length)},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></SetRow>
             {tileRows.filter(t=>KNOWLEDGE_TILES.includes(t.id)).map(tileRow)}
@@ -8463,6 +8541,7 @@ const streakFrom=(done,today,step)=>{ let n=0; for(let d=done(today)?0:1; d<400;
    day. Knowledge tiles are drawn: each day shows N of the ones you keep, picked at random but
    favouring those you haven't met for a while, so you never know what the day holds. */
 const KNOWLEDGE_TILES=["word","worth","history","country","art","philo","world","brainflex","music","spanish","german"];
+const KNOWLEDGE_NAMES={word:"Word",worth:"Knowledge",history:"History",country:"Country",art:"Art",philo:"Philosophy",world:"World",brainflex:"Brainflex",music:"Song",spanish:"Español",german:"Deutsch"};
 const dayHash=(day,id)=>{ let h=2166136261; const t=day+"|"+id; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; };
 /* The day's draw: the ones already drawn today stay (done ones first when there are fewer
    places), then the best by days since last drawn (up to 10) plus a random 0-4. */
@@ -8593,7 +8672,37 @@ function SustainRecord({s}){
 /* Under the Streak tile's head in its pop-up, on the same white sheet: the last four weeks, the
    day itself first (where ice goes), then every habit and tile in its colour. */
 function StreakRecord({rows,streak}){
-  return <HistoryTable rows={rows} streak={streak}/>;
+  return <><HistoryTable rows={rows} streak={streak}/><YearGrid streak={streak}/></>;
+}
+/* The whole year, a square a day: orange kept, gold perfect, blue an ice, empty a miss. Two
+   half-years side by side, stacked when narrow, so the squares stay readable on a phone. */
+const MONTH_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const weekdayMon=k=>{ const [y,m,d]=k.split("-").map(Number); return (new Date(y,m-1,d).getDay()+6)%7; };
+function yearHalf(from,to,state){
+  const weeks=[]; for(let w=addDays(from,-weekdayMon(from)); w<=to; w=addDays(w,7)) weeks.push(Array.from({length:7},(_,i)=>{ const k=addDays(w,i); return {k,st:k<from||k>to?"out":state(k)}; }));
+  const months=weeks.map((days,i)=>{ const first=days.find(c=>c.st!=="out"&&c.k.endsWith("-01")); return first?{i,label:MONTH_SHORT[Number(first.k.slice(5,7))-1]}:null; }).filter(Boolean);
+  return {weeks,months};
+}
+function YearGrid({streak}){
+  const thisYear=Number(todayKey.slice(0,4)), firstYear=Math.min(thisYear,Number(String(streak.firstDay||todayKey).slice(0,4)));
+  const [year,setYear]=useState(thisYear);
+  const ices=streak.dayIces||[], kept=streak.isKeptDay||streak.isPerfectDay;
+  const state=k=>k>todayKey?"future":k<streak.firstDay?"before":streak.isPerfectDay(k)?"gold":kept(k)?"kept":ices.includes(k)?"ice":k===todayKey?"today":"missed";
+  const halves=[yearHalf(`${year}-01-01`,`${year}-06-30`,state),yearHalf(`${year}-07-01`,`${year}-12-31`,state)];
+  const days=halves.flatMap(h=>h.weeks.flat()).filter(c=>c.st!=="out"), n=days.filter(c=>c.st==="kept"||c.st==="gold").length, gold=days.filter(c=>c.st==="gold").length;
+  const word={gold:" · perfect",kept:" · kept",ice:" · kept by an ice",missed:" · missed",today:" · today",future:"",before:""};
+  return <section className="yrCard" aria-label={`${year}: ${n} ${n===1?"day":"days"} kept, ${gold} perfect`}>
+    <div className="yrHead">
+      {firstYear<thisYear&&<button type="button" className="yrStep" aria-label="Year before" disabled={year<=firstYear} onClick={()=>setYear(y=>y-1)}>‹</button>}
+      <span className="yrYear">{year}</span>
+      {firstYear<thisYear&&<button type="button" className="yrStep" aria-label="Year after" disabled={year>=thisYear} onClick={()=>setYear(y=>y+1)}>›</button>}
+      <span className="yrCount"><b>{n}</b> {n===1?"day":"days"}</span>
+    </div>
+    <div className="yrHalves" aria-hidden="true">{halves.map((h,hi)=><div key={hi} className="yrHalf" style={{"--weeks":h.weeks.length,flexGrow:h.weeks.length}}>
+      <div className="yrMonths">{h.months.map(m=><span key={m.i} style={{gridColumn:`${m.i+1} / span 4`}}>{m.label}</span>)}</div>
+      <div className="yrGrid">{h.weeks.flat().map(c=><i key={c.k} className={"yrDay "+c.st} title={c.st==="out"?undefined:shortDate(c.k)+word[c.st]}/>)}</div>
+    </div>)}</div>
+  </section>;
 }
 
 /* MEMORY_CORE_START */
