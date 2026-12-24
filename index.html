@@ -6877,24 +6877,49 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const r=await fetch(SHARED_URL+"/push",{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",signal:AbortSignal.timeout(15000)});
     const data=await r.json().catch(()=>({})); if(!r.ok) throw new Error(data.code||"server"); return data; };
   const pushSubscription=async()=>{ const reg=await navigator.serviceWorker.getRegistration(); return reg?reg.pushManager.getSubscription():null; };
+  /* Everything a tap needs is made ready beforehand (the service worker and the server's key),
+     because iOS only lets a Home Screen app subscribe while the tap is still fresh: the tap goes
+     straight to subscribe(), which also asks for permission. A subscription made with an older
+     key is dropped here so the tap can make a new one. */
+  const pushReady=useRef(null);
+  const preparePush=async()=>{
+    const reg=await Promise.race([navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready),new Promise((_,no)=>setTimeout(()=>no(new Error("worker")),10000))]);
+    let key=null; if(getAccountToken()){ try{ key=b64uBytes((await pushCall()).publicKey); }catch{} }
+    let sub=await reg.pushManager.getSubscription();
+    const held=sub&&sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
+    if(sub&&key&&held&&(held.length!==key.length||held.some((b,i)=>b!==key[i]))){ await sub.unsubscribe().catch(()=>{}); sub=null; }
+    pushReady.current={reg,key};
+    return sub;
+  };
+  const pushState=sub=>sub?"on":typeof Notification!=="undefined"&&Notification.permission==="denied"?"denied":"off";
   useEffect(()=>{ if(!pushSupported) return; let live=true;
-    pushSubscription().then(sub=>{ if(live) setPushHere(h=>h==="busy"?h:Notification.permission==="denied"?"denied":sub?"on":"off"); }).catch(()=>{ if(live) setPushHere(h=>h==="busy"?h:"off"); });
-    return ()=>{ live=false; }; },[page,settingsSection]);
+    const check=()=>(page==="settings"?preparePush():pushSubscription()).catch(()=>pushSubscription()).then(sub=>{ if(live) setPushHere(h=>h==="busy"?h:pushState(sub)); }).catch(()=>{ if(live) setPushHere(h=>h==="busy"?h:"off"); });
+    check();
+    /* back from the phone's own settings: read the permission again */
+    const onShow=()=>{ if(document.visibilityState==="visible") check(); };
+    document.addEventListener("visibilitychange",onShow);
+    return ()=>{ live=false; document.removeEventListener("visibilitychange",onShow); }; },[page,settingsSection]);
   const pushEnable=async()=>{
     if(!getAccountToken()){ setPushNote("Sign in first."); return; }
+    const ready=pushReady.current, options=key=>({userVisibleOnly:true,applicationServerKey:key});
     setPushHere("busy"); setPushNote("");
     try{
-      const permission=await Notification.requestPermission();
-      if(permission!=="granted"){ setPushHere(permission==="denied"?"denied":"off"); return; }
-      await navigator.serviceWorker.register("sw.js"); const reg=await navigator.serviceWorker.ready;
-      const {publicKey}=await pushCall(), key=b64uBytes(publicKey);
-      let sub=await reg.pushManager.getSubscription();
-      const held=sub&&sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
-      if(sub&&held&&(held.length!==key.length||held.some((b,i)=>b!==key[i]))){ await sub.unsubscribe(); sub=null; }
-      if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      let sub=null;
+      if(ready&&ready.key){
+        try{ sub=await ready.reg.pushManager.subscribe(options(ready.key)); }
+        catch(e){ if(Notification.permission!=="default") throw e; }
+      }
+      if(!sub){
+        const permission=await Notification.requestPermission();
+        if(permission!=="granted"){ setPushHere(permission==="denied"?"denied":"off"); return; }
+        sub=await preparePush();
+        if(!pushReady.current.key) throw new Error("key");
+        if(!sub) sub=await pushReady.current.reg.pushManager.subscribe(options(pushReady.current.key));
+      }
       await pushCall({op:"subscribe",sub:sub.toJSON(),time:reminderTime,tz:deviceZone(),n:Math.max(1,todayDraw.length)});
       setPushHere("on"); setReminderOn(true); save("reminderOn",true);
-    }catch(e){ setPushHere("off"); setPushNote(e&&e.message==="account"?"Sign in first.":"Couldn't turn it on. Try again."); }
+    }catch(e){ const denied=Notification.permission==="denied"; setPushHere(denied?"denied":"off");
+      setPushNote(e&&e.message==="account"?"Sign in first.":denied?"":"Couldn't turn it on. Try again."); }
   };
   const pushDisable=async()=>{
     setPushHere("busy"); setPushNote("");
@@ -7118,7 +7143,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
         const pushFoot=pushNote||(pushHere==="unsupported"?(ios?"Open the app from your Home Screen to turn this on.":"This browser can't show notifications."):pushHere==="denied"?"Notifications are blocked for this app in your settings.":null);
         const panes={
           notifications:<SetGroup foot={pushFoot}>
-            <SetRow label="Daily reminder" htmlFor="reminder-on"><SetSwitch id="reminder-on" label="Daily reminder" checked={pushHere==="on"} disabled={!["on","off"].includes(pushHere)} onChange={on=>on?pushEnable():pushDisable()}/></SetRow>
+            <SetRow label="Daily reminder" htmlFor="reminder-on"><SetSwitch id="reminder-on" label="Daily reminder" checked={pushHere==="on"} disabled={pushHere==="busy"||pushHere==="unsupported"} onChange={on=>on?pushEnable():pushDisable()}/></SetRow>
             <SetRow label="Time" htmlFor="reminder-time"><input id="reminder-time" type="time" className="setInput setTime" value={reminderTime} onChange={e=>pickReminderTime(e.target.value)}/></SetRow>
           </SetGroup>,
           tiles:<><SetGroup label="Knowledge" foot="Today's knowledge and Recall keep the streak.">
