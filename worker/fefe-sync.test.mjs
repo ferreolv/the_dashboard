@@ -350,6 +350,8 @@ test("personal generation freezes across simultaneous devices and never persists
 test("personal prerequisites are explicit and unauthenticated callers cannot generate", async () => {
   const { env } = environment(), calls = provider();
   assert.equal((await request(env, "/daily/personal", { date, key: "academic" })).code, 401);
+  assert.equal((await request(env, "/daily/personal", { date, key: "academic" }, true)).data.status.academic.state, "missing_course", "the server's key is enough");
+  delete env.ANTHROPIC_API_KEY;
   assert.equal((await request(env, "/daily/personal", { date, key: "academic" }, true)).data.status.academic.state, "missing_key");
   assert.equal((await request(env, "/daily/personal", { date, key: "academic", apiKey: "key" }, true)).data.status.academic.state, "missing_course");
   assert.equal(calls.length, 0);
@@ -500,7 +502,7 @@ test("a model the server's key can't use (403) gives way to the next one; only a
   const denied = await request(env, "/philo/reply", { question: "Q?", history }, true);
   assert.equal(denied.code, 502);
   assert.equal(denied.data.code, "service_error", "a 403 is not reported as a rejected key");
-  assert.match(denied.data.error, /isn't allowed/);
+  assert.match(denied.data.error, /can't use/);
   // daily content takes the same path past a model the key can't use
   const calls = provider((key, n) => n === 1 ? new Response("{}", { status: 403 }) : null);
   const daily = await request(env);
@@ -721,4 +723,61 @@ test("the reminder says what is left, or how many new ones wait", () => {
   assert.equal(pushEndpointOk("http://fcm.googleapis.com/x"), false);
   assert.equal(pushEndpointOk("https://evilpush.apple.com.example/x"), false);
   assert.equal(pushEndpointOk("https://localhost/x"), false);
+});
+
+test("one Claude key saved from the app runs every tile; only its account can change it and it is never sent back", async () => {
+  const { env } = environment(["word"]);
+  delete env.ANTHROPIC_API_KEY;
+  env.SYNC.values.set("auth:session:other-token", "other@example.test");
+  env.SYNC.values.set("auth:user:other@example.test", JSON.stringify({ email: "other@example.test", salt: "legacy", hash: "unused-in-these-tests" }));
+  const KEY = "sk-ant-api03-" + "A".repeat(40) + "wxyz", used = [], checks = [];
+  let verdict = 200;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith("https://api.anthropic.com/v1/models")) { checks.push(init.headers["x-api-key"]); return new Response("{}", { status: verdict }); }
+    assert.equal(url, "https://api.anthropic.com/v1/messages");
+    used.push(init.headers["x-api-key"]);
+    const body = JSON.parse(init.body), prompt = body.messages[0].content;
+    const text = prompt.startsWith("One moderately") ? JSON.stringify(word) : prompt.startsWith("Build one day") ? JSON.stringify(academic) : "What would change your mind?";
+    return Response.json({ content: [{ type: "text", text }] });
+  };
+  const as = async (token, body) => {
+    const response = await worker.fetch(new Request("https://dashboard.test/account/claude-key", { method: body === undefined ? "GET" : "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }), env);
+    return { code: response.status, data: await response.json() };
+  };
+  assert.equal((await request(env, "/account/claude-key")).code, 401, "signed out: nothing");
+  let shared = await request(env);
+  assert.equal(shared.data.status.word.state, "missing_key");
+  assert.match(shared.data.status.word.message, /Settings/);
+  assert.equal(used.length, 0);
+  assert.equal((await as("test-token", { key: "hello" })).code, 400, "not a key");
+  verdict = 401;
+  const refused = await as("test-token", { key: KEY });
+  assert.equal(refused.code, 400);
+  assert.equal(refused.data.code, "invalid_key");
+  assert.equal(env.SYNC.values.get("claude_key"), undefined, "a refused key is not kept");
+  verdict = 200;
+  const saved = await as("test-token", { key: KEY });
+  assert.equal(saved.code, 200);
+  assert.equal(saved.data.end, "wxyz");
+  assert.equal(saved.data.checked, true);
+  assert.deepEqual(checks, [KEY, KEY]);
+  assert.deepEqual((await as("test-token")).data, { set: true, mine: true, end: "wxyz" });
+  assert.deepEqual((await as("other-token")).data, { set: true, mine: false, end: null }, "another account learns only that a key exists");
+  const stranger = await as("other-token", { key: "sk-ant-api03-" + "B".repeat(40) });
+  assert.equal(stranger.code, 403);
+  assert.equal((await as("other-token", { key: "" })).code, 403, "nor can it remove it");
+  shared = await request(env, "/shared/retry", { keys: ["word"] });
+  assert.equal(shared.data.status.word.state, "ready", "daily content");
+  const philosophy = await request(env, "/philo/reply", { question: "Q?", history: [{ role: "user", text: "Hm." }] }, true);
+  assert.equal(philosophy.code, 200, "Philosophy");
+  const study = await request(env, "/daily/personal", { date, key: "academic", course: { id: "eco", name: "Economics", content: "Notes" }, avoid: [] }, true);
+  assert.equal(study.data.status.academic.state, "ready", "Study");
+  assert.equal(used.length, 3);
+  assert.ok(used.every(key => key === KEY), "every tile used the saved key");
+  for (const answer of [saved, await as("test-token"), shared, philosophy, study]) assert.ok(!JSON.stringify(answer.data).includes(KEY), "the key never goes back to an app");
+  const removed = await as("test-token", { key: "" });
+  assert.deepEqual(removed.data, { ok: true, set: false, mine: false, end: null });
+  env.ANTHROPIC_API_KEY = "server-key";
+  await request(env, "/philo/reply", { question: "Q?", history: [{ role: "user", text: "Hm." }] }, true);
+  assert.equal(used.at(-1), "server-key", "without a saved key the old Worker secret still works");
 });

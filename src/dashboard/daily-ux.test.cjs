@@ -27,24 +27,24 @@ const word = {term_en: 'Lucid', def_en: 'Clear and easy to understand.', term_fr
 const music = {title: 'A recording', artist: 'An ensemble', why: 'A specific reason.'};
 const response = (status, doc) => ({status, ok: status >= 200 && status < 300, json: async () => doc});
 
-test('shared service keys and personal Study keys lead to different recovery actions', () => {
+test('every key problem, on any tile, leads to the one Claude key in Settings', () => {
   for (const state of ['missing_key', 'invalid_key']) {
-    const shared = dailyIssueInfo('word', state), study = dailyIssueInfo('academic', state);
-    assert.equal(shared.actionType, 'settings');
-    assert.match(shared.detail, /shared|service/i);
-    assert.match(shared.detail, /Cloudflare/);
-    assert.equal(study.actionType, 'key');
-    assert.match(study.action, /key/);
-    assert.doesNotMatch(study.detail, /Cloudflare/);
+    for (const tile of ['word', 'philo', 'academic']) {
+      const issue = dailyIssueInfo(tile, state);
+      assert.equal(issue.actionType, 'key');
+      assert.match(issue.action, /key/);
+      assert.match(issue.detail, /Settings › Connections/);
+      assert.doesNotMatch(issue.detail, /Cloudflare|service owner/);
+    }
   }
   assert.equal(dailyIssueInfo('academic', 'personal_key').actionType, 'key');
 });
 
-test('a disabled tile offers enabling it rather than a retry that cannot work', () => {
+test('a tile whose daily content is off offers turning it on rather than a retry that cannot work', () => {
   const issue = dailyIssueInfo('word', 'disabled');
   assert.equal(issue.actionType, 'enable');
   assert.match(issue.action, /turn on/i);
-  assert.match(issue.detail, /Settings/);
+  assert.match(issue.detail, /off/);
 });
 
 test('expired sign-in and unreachable account storage have distinct recovery actions', () => {
