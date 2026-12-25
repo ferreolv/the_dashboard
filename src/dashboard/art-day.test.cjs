@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8'
 const start = html.indexOf('/* ART_DAY_START */'), end = html.indexOf('/* ART_DAY_END */');
 assert.ok(start >= 0 && end > start, 'the art helpers must be extractable');
 const context = vm.createContext({ fetch: () => { throw new Error('no network in tests'); } });
-vm.runInContext(html.slice(start, end) + ';this.api={fetchArtOfDay,artFromHit,artHash,artDayNumber,ART_SEARCHES,artShortMeta};', context);
-const { fetchArtOfDay, artFromHit, artShortMeta } = context.api;
+vm.runInContext(html.slice(start, end) + ';this.api={fetchArtOfDay,artFromHit,artHash,artDayNumber,ART_SEARCHES,artShortMeta,artFirstSentences};', context);
+const { fetchArtOfDay, artFromHit, artShortMeta, artFirstSentences } = context.api;
 const plain = v => JSON.parse(JSON.stringify(v));
 
 const hit = n => ({ id: n, title: `Work ${n}`, artist_title: 'Claude Monet', artist_display: 'Claude Monet\nFrench, 1840–1926', date_display: '1906', image_id: `img-${n}`,
@@ -35,6 +35,15 @@ test('a hit becomes a framed work: image sizes, label, a short note, the museum 
   assert.equal(art.url, 'https://www.artic.edu/artworks/7');
   assert.equal(artFromHit({ ...hit(1), image_id: null }), null, 'no image, no work');
   assert.equal(artFromHit({ ...hit(1), is_public_domain: false }), null, 'only public domain');
+});
+
+test('the note keeps sentences whole: initials and abbreviations never end one', () => {
+  assert.equal(artFirstSentences('English artist J. M. W. Turner painted this storm in 1842. He claimed he was tied to a mast. Critics hated it. Later they changed their minds.', 3),
+    'English artist J. M. W. Turner painted this storm in 1842. He claimed he was tied to a mast. Critics hated it.');
+  assert.equal(artFirstSentences('Made c. 1665 near St. Ives by a Dutch painter. It hung in a church.', 1), 'Made c. 1665 near St. Ives by a Dutch painter.');
+  assert.equal(artFirstSentences('Painted in the U.S. after the war. A second line.', 1), 'Painted in the U.S. after the war.');
+  assert.equal(artFirstSentences('No full stop at the end', 2), 'No full stop at the end');
+  assert.equal(artFirstSentences('', 3), '');
 });
 
 test('every device gets the same work for a day, and the day changes the work', async () => {
