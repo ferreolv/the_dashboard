@@ -179,9 +179,7 @@ let dashboardRecoveryLink=captureDashboardRecoveryLink();
     transition: background .45s ease, box-shadow .45s ease, transform .18s ease; }
   .tile:not(.editing):hover { transform:translateY(-2px); box-shadow: var(--glow), 0 10px 26px rgba(0,0,0,0.12); }
   .tile.lift { transform:scale(1.045); z-index:60; box-shadow:0 18px 44px rgba(0,0,0,0.28); opacity:0.97; pointer-events:none; }
-  .tile.editing:not(.lift) { animation:jiggle .42s ease-in-out infinite; touch-action:none; }
   .tile.editing.lift { touch-action:none; }
-  @keyframes jiggle { 0%,100%{transform:rotate(-0.4deg);} 50%{transform:rotate(0.4deg);} }
 
   .tilehead { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; flex:none; }
   .ldot { width:6px; height:6px; border-radius:99px; background:var(--lbl); }
@@ -2394,6 +2392,11 @@ button.breathCore:focus-visible{outline:2px solid var(--accentDark);outline-offs
 .tile[data-tileid="habits"] .habitBoard .hsq.emojiOnly .hicon,.tileFocusSurface .habitBoard .hsq.emojiOnly .hicon{font-size:clamp(25px,calc(var(--dashboard-unit,90px) * .35),44px)!important;line-height:1}
 .habitBoard .hdel{position:static!important;opacity:1!important}
 .habitEditRow{display:flex;align-items:center;gap:4px;max-width:120px}
+.tile[data-tileid="habits"] .habitBoard.fitted{gap:var(--hG)!important;max-width:100%;align-content:center!important;align-items:center!important}
+.tile[data-tileid="habits"] .habitBoard.fitted .habitControl{aspect-ratio:auto!important;gap:0}
+.tile[data-tileid="habits"] .habitBoard.fitted .hsq{width:var(--hW)!important;height:var(--hD)!important;aspect-ratio:auto!important;border-radius:999px!important}
+.tile[data-tileid="habits"] .habitBoard.fitted .hsq.emojiOnly .hicon{font-size:calc(var(--hD) * .44)!important}
+.tile[data-tileid="habits"] .habitBoard.fitted .hsq .hname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:100%;padding:0 calc(var(--hD) * .14);white-space:normal!important;overflow:hidden;text-overflow:clip;font-size:clamp(10px,calc(var(--hD) * .16),14px)!important;line-height:1.15!important;text-align:center}
 .habitEditRow[hidden]{display:none!important}
 .habitEditName{font-size:12px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .habitAddSlot[hidden]{display:none!important}
@@ -2544,12 +2547,12 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 .wxTemp{font-weight:900;font-size:clamp(40px,14cqi,72px);line-height:.9;letter-spacing:-.05em;color:var(--accentDark)}
 .wxLabel{margin-top:6px;font-size:clamp(14px,3.6cqi,17px);font-weight:800}
 .wxMeta{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wxTomorrow{position:absolute;left:0;bottom:0;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 9px;border-radius:99px;background:rgba(255,255,255,.38);font-size:12px;font-weight:800}
-.wxTomorrowLbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
-.wxMini{width:24px;height:24px}
-.wxTomorrowTemps i{font-style:normal;opacity:.6;font-weight:700}
+.wxTomorrow{position:absolute;left:0;bottom:2px;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:0;background:none;font-size:13px;font-weight:850;color:var(--ink)}
+.wxTomorrowLbl{font-size:12px;font-weight:750;color:var(--dim)}
+.wxMini{width:26px;height:26px}
+.wxTomorrowTemps i{font-style:normal;color:var(--dim);font-weight:750}
 .tile.completed .wxTemp{color:#fff}
-.tile.completed .wxTomorrow{background:rgba(255,255,255,.22)}
+.tile.completed .wxTomorrow{color:#fff}.tile.completed .wxTomorrow :is(.wxTomorrowLbl,i){color:rgba(255,255,255,.8)}
 @container (max-width:300px){.tile .wxNow{justify-content:flex-start;padding-top:2px}.wxTemp{font-size:42px}.wxMeta{display:none}.wxHero{max-width:62%;height:96%}}
 .wxRays{animation:wxSpin 40s linear infinite}
 @keyframes wxSpin{to{transform:rotate(360deg)}}
@@ -2802,20 +2805,20 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 /* the four grades stay one row on phones too (the card keeps its room) */
 .tile .recallDeck .recallRatings{grid-template-columns:repeat(4,minmax(0,1fr))}
 @container tile (max-width:360px){.tile .recallDeck .recallRating{min-height:48px!important;border-radius:15px!important}}
-.recallRows{display:flex;flex-direction:column;gap:1px;flex:none}
+.recallRows{display:flex;flex-direction:column;gap:3px;flex:none}
 .recallRow{display:flex;gap:3px}
 /* no cap on cards: long rows thin out instead of spilling, many rows get slimmer bars */
 .recallRow.dense{gap:1px}
 .tile .recallRow.dense button.recallBar{min-width:0}
 .grid>.tile[data-tileid="recall"] .recallCard3d,.grid>.tile[data-tileid="recall"] button.recallCard3d{min-height:96px}
-.recallRows.many button.recallBar{height:9px!important}
-.recallRows.many .recallBar::before{height:5px}
-.recallRows.many .recallBar.here::before{height:5px}
-.tile button.recallBar,.tile.completed button.recallBar,button.recallBar{position:relative;flex:1 1 0;min-width:3px;width:auto!important;height:12px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.recallBar::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);border-radius:99px;background:var(--barPale);transition:height .15s ease,background .15s ease,box-shadow .15s ease}
+.recallRows.many button.recallBar{height:12px!important}
+.recallRows.many .recallBar::before{height:8px}
+.recallRows.many .recallBar.here::before{height:8px}
+.tile button.recallBar,.tile.completed button.recallBar,button.recallBar{position:relative;flex:1 1 0;min-width:3px;width:auto!important;height:16px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.recallBar::before{content:"";position:absolute;left:0;right:0;top:50%;height:11px;transform:translateY(-50%);border-radius:99px;background:var(--barPale);transition:height .15s ease,background .15s ease,box-shadow .15s ease}
 .recallBar.done::before{background:var(--bar)}
-.recallBar.again::before{background:repeating-linear-gradient(-45deg,var(--bar) 0 2.5px,#fff 2.5px 5px);box-shadow:inset 0 0 0 1.5px var(--bar)}
-.recallBar.next::before{background:var(--barPale);box-shadow:inset 0 0 0 1.5px var(--bar)}
+.recallBar.again::before{background:repeating-linear-gradient(-45deg,var(--bar) 0 3px,var(--barPale) 3px 6px)}
+.recallBar.next::before{background:color-mix(in srgb,var(--bar) 32%,var(--barPale))}
 .recallBar.here::before{background:var(--bar);animation:recallHere 1.6s ease-in-out infinite}
 @keyframes recallHere{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.recallBar.here::before{animation:none}}
@@ -2826,9 +2829,9 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 .tile.completed .recallHeadword{color:#fff}
 .tile.completed .recallFr{color:rgba(255,255,255,.8)}
 .recallDeck.big .recallRows{gap:3px}
-.recallDeck.big button.recallBar{height:18px!important}
-.recallDeck.big .recallBar::before{height:7px}
-.recallDeck.big .recallBar.here::before{height:7px}
+.recallDeck.big button.recallBar{height:22px!important}
+.recallDeck.big .recallBar::before{height:14px}
+.recallDeck.big .recallBar.here::before{height:14px}
 .recallDeck.big .recallCloze{font-size:19px}
 .recallDeck.big .recallHeadword{font-size:30px}
 .recallDeck.big .recallFr{font-size:14.5px}
@@ -2908,6 +2911,21 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 @container (min-width:640px){.tileFocusSurface[data-tileid="worth"] .story{column-count:2;column-gap:32px;column-fill:balance}.tileFocusSurface[data-tileid="worth"] .story p{orphans:2;widows:2}}
 .tileFocusSurface[data-tileid="worth"] .insight{margin:16px 0 18px!important;padding:12px 4px 10px 40px!important;font-size:18px!important}
 .tileFocusSurface[data-tileid="worth"] .insight::before{font-size:54px;top:4px}
+/* --- Arranging: the tiles wiggle a little, a tile moves from anywhere on it, its content rests.
+   The wiggle turns with "rotate", so it never fights the glide that moves tiles into place. --- */
+.grid>.tile.editing{touch-action:pan-y!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.grid>.tile.editing .tbody{pointer-events:none}
+.grid>.tile.editing:not(.lift){animation:tileWiggle .5s ease-in-out infinite alternate!important}
+.grid>.tile.editing:nth-child(2n):not(.lift){animation-delay:-.25s!important}
+.grid>.tile.editing:nth-child(3n):not(.lift){animation-duration:.58s!important}
+@keyframes tileWiggle{from{rotate:-.35deg}to{rotate:.35deg}}
+.grid>.tile.editing.lift{touch-action:none!important;cursor:grabbing}
+.grid>.tile.editing .tileArrangeHandle{touch-action:none}
+@media(prefers-reduced-motion:reduce){.grid>.tile.editing:not(.lift){animation:none!important}}
+.grid>.tile button.tileHide{position:absolute;top:8px;left:8px;z-index:9;display:grid;place-items:center;width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.94)!important;color:#1d2030!important;box-shadow:0 3px 10px rgba(20,20,40,.22)!important;cursor:pointer;touch-action:manipulation;transform:none!important}
+.grid>.tile button.tileHide::before{content:"";position:absolute;inset:-8px;border-radius:50%}
+.grid>.tile button.tileHide svg{width:14px;height:14px}
+.grid>.tile button.tileHide:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* --- Birthdays: the next one as a wrapped present; a bigger cake on the day --- */
 .bdayGift{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;width:100%}
 .bdayGiftArt{width:min(112px,62%);height:auto;display:block;filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--accent) 30%,transparent));animation:bdayGiftBob 4.5s ease-in-out infinite;transform-origin:50% 100%}
@@ -2918,7 +2936,6 @@ button.plate:focus-visible{outline:2px solid var(--accentDark);outline-offset:3p
 .birthdayTodayText{max-width:100%;min-width:0}
 .birthdayTodayName,.bdayGiftName{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal}
 .bdayGiftWhen{margin-top:3px;font-size:11.5px;font-weight:750;color:var(--dim);white-space:nowrap}
-.bdayTag{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.18))}
 /* tapped done: the lid flips open, confetti pops out */
 .bdayGiftArt{overflow:visible}
 .bdayLid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
@@ -3545,7 +3562,7 @@ button.insDayCell{cursor:pointer}
 .tile[data-tileid] .wcal .wcItem.done button.wcCheck{background:var(--ink)!important;box-shadow:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 8.3 2.3 2.2 4.7-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:100% 100%!important}
 .tile[data-tileid] .wcItemName{min-width:0;font:750 13.5px/1.3 'Nunito',sans-serif;color:var(--ink);overflow-wrap:anywhere}
 .tile[data-tileid] .wcRepeatMark{font-weight:700;opacity:.5}
-.tile[data-tileid] .wcItem.done .wcItemName{text-decoration:line-through;opacity:.5}
+.tile[data-tileid] .wcItem.done .wcItemName{text-decoration:none;opacity:.5}
 .tile[data-tileid] .wcItemDate,.tile[data-tileid] .wcItemTime,.tile[data-tileid] .wcItemRel{font:800 11.5px/1 'Nunito',sans-serif;font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
 .tile[data-tileid] .wcItemTime{color:var(--ink)}
 .tile[data-tileid] .wcItemRel{justify-self:end}
@@ -3595,13 +3612,13 @@ button.insDayCell{cursor:pointer}
 .grid>.tile[data-tileid="brainflex"][data-cols="2"][data-rows="2"] .fivePreview .fiveCell{width:38px!important;height:38px!important;border-radius:9px!important;font-size:19px}
 .grid>.tile[data-tileid="brainflex"][data-cols="2"][data-rows="2"] .sudokuPreview .sudokuGrid{width:min(240px,100%)!important}
 .grid>.tile[data-tileid="brainflex"][data-cols="2"][data-rows="2"] .sudokuPreview .sudokuCell{font-size:20px!important}
-/* ---- Art: the day's work hangs on the tile like a print in a white mat, with a museum label under it ---- */
+/* ---- Art: the day's work hangs bare and softly rounded, with a museum label under it ---- */
 .grid>.tile[data-tileid="art"]>.tbody{display:flex!important;flex-direction:column}
 .grid>.tile[data-tileid="art"] .tileMount{flex:1 1 auto!important;display:flex;min-height:0}
 .grid>.tile[data-tileid="art"] .tileMount>.content{flex:1 1 auto!important;display:flex!important;min-height:0}
 .tile[data-tileid] .artCard{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;min-height:0;margin:0}
 .tile[data-tileid] .artWall{position:relative;flex:1 1 auto;min-height:72px}
-.tile[data-tileid] .artFrame{position:absolute;inset:0;margin:auto;display:block;box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;padding:7px;background:#fff center/cover no-repeat;background-origin:content-box;border-radius:2px;box-shadow:0 14px 26px -14px rgba(40,22,10,.55),0 2px 6px -2px rgba(40,22,10,.25),0 0 0 1px rgba(40,22,10,.06)}
+.tile[data-tileid] .artFrame{position:absolute;inset:0;margin:auto;display:block;box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;padding:0;background:center/cover no-repeat;border-radius:10px;box-shadow:0 16px 30px -18px rgba(40,22,10,.6),0 2px 6px -3px rgba(40,22,10,.22)}
 .tile[data-tileid] .artPlaceholder{width:62%;height:78%;background:linear-gradient(110deg,rgba(255,255,255,.75) 30%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.75) 70%) 0 0/250% 100%;animation:artShimmer 1.6s linear infinite}
 .tile[data-tileid] .artPlaceholder.off{animation:none;opacity:.6}
 @keyframes artShimmer{to{background-position:-150% 0}}
@@ -3611,7 +3628,8 @@ button.insDayCell{cursor:pointer}
 .tile[data-tileid] .artCard .artBy{font:750 11.5px/1.3 'Nunito',sans-serif;letter-spacing:.02em;color:var(--dim)}
 .tile[data-tileid] .artCard .artMeta{font:650 12px/1.35 'Nunito',sans-serif;color:var(--dim)}
 .tile[data-tileid] .artCard .artAbout{margin:8px 0 0;max-width:62ch;font:500 13.5px/1.55 Georgia,'Iowan Old Style',serif;color:var(--ink);text-align:left}
-.tile[data-tileid] a.artSource{margin-top:8px;font:800 12px/1 'Nunito',sans-serif;color:var(--accentDark);text-decoration:none}
+.tile[data-tileid] .artCard a.artTitleLink{text-decoration:none}
+.extArrow{display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:.02em;opacity:.7}
 .tile[data-tileid] button.artRetry{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)!important;min-height:0!important;width:40px;height:40px;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.85)!important;color:var(--accentDark)!important;font:800 18px/1 'Nunito',sans-serif}
 .tile[data-tileid] .artWaiting{position:relative}
 /* the tile: the work fills the tile edge to edge (a close-up detail first) */
@@ -3629,7 +3647,7 @@ button.insDayCell{cursor:pointer}
 .tileFocusSurface .artCard.big{gap:18px;padding-top:40px}
 .tileFocusSurface .artCard.big .artWall{flex:none;width:100%;height:min(62vh,640px)}
 .tileFocusSurface .artCard.big .artWall[style]{height:auto;max-height:min(62vh,640px)}
-.tileFocusSurface .artCard.big .artFrame{padding:10px}
+.tileFocusSurface .artCard.big .artFrame{border-radius:12px}
 .tileFocusSurface .artCard.big .artTitle{font-size:21px}
 .tileFocusSurface .artCard.big .artBy{font-size:13px}
 /* done: the wall turns the tile's colour, the label white */
@@ -3643,7 +3661,9 @@ button.insDayCell{cursor:pointer}
 .tile[data-tileid] .histCard .histHead{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-right:28px}
 .tile[data-tileid] .histCard .histYear{font:900 clamp(40px,13cqi,56px)/.9 'Nunito',sans-serif;font-size:calc(clamp(40px,13cqi,56px) * var(--histScale,1));letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--accentDark)}
 .tile[data-tileid] .histCard .histYearRow{display:flex;align-items:center;gap:14px;min-width:0}
-.tile[data-tileid] .histCard .histDay{flex:none;padding-left:14px;border-left:1.5px solid color-mix(in srgb,var(--ink) 20%,transparent);font:800 11px/1.5 'Nunito',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.tile[data-tileid] .histCard .histDay{flex:none;display:flex;flex-direction:column;align-items:center;width:38px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.82);box-shadow:0 6px 14px -8px rgba(30,30,60,.45);transform:rotate(4deg);font-family:'Nunito',sans-serif;line-height:1}
+.tile[data-tileid] .histCard .histDay small{align-self:stretch;padding:3px 0 2px;background:var(--accent);color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.1em;text-align:center;text-transform:uppercase}
+.tile[data-tileid] .histCard .histDay b{padding:3px 0 4px;font-size:17px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
 .tile[data-tileid] .histCard .histPeriod{font:850 10.5px/1.2 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .tile[data-tileid] .histCard .histEvent{margin:0;font:750 clamp(16px,4.6cqi,20px)/1.3 'Nunito',sans-serif;letter-spacing:-.01em;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 .tile[data-tileid] .histCard .histMore{display:flex;gap:16px;align-items:flex-start;margin-top:10px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
@@ -3663,7 +3683,7 @@ button.insDayCell{cursor:pointer}
 .tileFocusSurface .histCard.big .histEvent{font-size:clamp(20px,3.4cqi,26px)}
 @container (max-width:460px){.tile[data-tileid] .histCard .histMore{flex-direction:column}.tile[data-tileid] .histCard .histImg{width:100%;max-height:180px}}
 .tile.completed[data-tileid] .histCard :is(.histYear,.histMoreTitle,a.histLink,.histOthers li b){color:#fff}
-.tile.completed[data-tileid] .histCard .histDay{color:rgba(255,255,255,.82);border-left-color:rgba(255,255,255,.45)}
+.tile.completed[data-tileid] .histCard .histDay{background:#fff}.tile.completed[data-tileid] .histCard .histDay small{background:var(--accentDark)}
 .tile.completed[data-tileid] .histCard .histPeriod{color:rgba(255,255,255,.82)}
 /* ---- Brainflex chess: a board in the tile's colours, the side to move at the bottom ---- */
 .tile[data-tileid] .chessBoard{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,var(--chessSize,160px));aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 8px 20px -12px rgba(60,30,0,.5),0 0 0 1.5px color-mix(in srgb,var(--accentDark) 35%,transparent)}
@@ -5633,7 +5653,7 @@ function WidgetGlyph({name}){
   const paths={expand:<><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></>,play:<path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/>,stop:<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>,send:<path d="M12 20V4m-6 6 6-6 6 6"/>,folder:<path d="M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/>,pause:<><path d="M8 5v14M16 5v14" strokeWidth="3"/></>,reset:<><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></>,plus:<path d="M12 5v14M5 12h14"/>,history:<><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6M12 8v5l3 2"/></>,chat:<path d="M20 11a8 8 0 0 1-8 8H4l1.5-4A8 8 0 1 1 20 11Z"/>,saved:<><path d="m8 12 3 3 5-6"/><circle cx="12" cy="12" r="9"/></>,eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>};
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]||paths.expand}</svg>;
 }
-function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,status,statusHelp,contentState,onTap,onMoveStart,onMoveBy,insights,children}){
+function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,status,statusHelp,contentState,onTap,onMoveStart,onMoveBy,onPress,onHide,insights,children}){
   const t=themeVars(id,done),tileCols=Math.min(size.c,cols);
   /* the Streak pop-up stays a white sheet even on a perfect day, so every colour in it names a tile */
   const popDone=done&&!WHITE_POPUP_TILES.has(id);
@@ -5684,7 +5704,8 @@ function Tile({id,label,done,size,cols,edit,lifted,place,topright,cornerOutside,
   const renderedRows=size.r;
   const span={"--tile-span-rows":renderedRows,"--tile-base-rows":size.r,gridColumn:"span "+tileCols,gridRow:"span "+renderedRows,...(place?{"--place-col":`${place.x+1} / span ${tileCols}`,"--place-row":`${place.y+1} / span ${renderedRows}`}:null),...(expanded&&previewHeight?{minHeight:previewHeight}:null)};
   return <TilePresentationContext.Provider value={{expanded,open}}>
-    <section ref={tileRef} aria-label={label} data-tileid={id} data-family={size.family} data-expandable={canExpand||undefined} data-expanded={expanded||undefined} data-content-state={contentState} data-cols={tileCols} data-rows={size.r} data-placed={place?"":undefined} data-span-rows={renderedRows} className={"tile curatedTile enter"+(done?" completed":"")+(edit?" editing":"")+(lifted?" lift":"")+(cornerOutside?" cornerOutside":"")} style={{...t,...span}}>
+    <section ref={tileRef} aria-label={label} data-tileid={id} onPointerDown={edit&&onPress?event=>{if(!event.target.closest(".tileHide,.tileArrangeHandle"))onPress(event,id);}:undefined} data-family={size.family} data-expandable={canExpand||undefined} data-expanded={expanded||undefined} data-content-state={contentState} data-cols={tileCols} data-rows={size.r} data-placed={place?"":undefined} data-span-rows={renderedRows} className={"tile curatedTile enter"+(done?" completed":"")+(edit?" editing":"")+(lifted?" lift":"")+(cornerOutside?" cornerOutside":"")} style={{...t,...span}}>
+      {edit&&onHide&&<button type="button" className="tileHide" aria-label={"Hide "+label} title={"Hide "+label} onClick={event=>{event.stopPropagation();onHide(id,label);}}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/></svg></button>}
       {topright&&!edit&&(cornerOutside?topright:<div className="topright">{topright}</div>)}
       <div className="tbody" onClick={!edit&&!expanded&&onTap?event=>{if(event.target.closest("button,a,input,textarea,select,label,[role=button]"))return;onTap(event);}:undefined}>
         {/* A tile never shows its name, even while loading or after a problem: its colour and design
@@ -6698,6 +6719,30 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     drag.current=null;
   };
 
+  /* Arranging: a tile moves from anywhere on it. A mouse drags it at once; a finger holds it a
+     moment first, so a swipe still scrolls the page. Once a tile is lifted the page stays still. */
+  const pressRef=useRef(null);
+  const endPress=()=>{ const p=pressRef.current; if(!p) return; clearTimeout(p.timer); window.removeEventListener("pointermove",p.move); window.removeEventListener("pointerup",p.end); window.removeEventListener("pointercancel",p.end); pressRef.current=null; };
+  const onTilePress=(e,id)=>{
+    if(e.button>0||drag.current) return;
+    endPress();
+    const node=e.currentTarget, touch=e.pointerType==="touch", x0=e.clientX, y0=e.clientY, pointerId=e.pointerId;
+    const lift=()=>{ endPress(); if(touch&&navigator.vibrate) try{ navigator.vibrate(8); }catch{} onMoveStart({preventDefault(){},currentTarget:node,pointerId,clientX:x0,clientY:y0},id); };
+    const p={ timer:touch?setTimeout(lift,220):0,
+      move:ev=>{ if(ev.pointerId!==pointerId) return; const far=Math.hypot(ev.clientX-x0,ev.clientY-y0); if(touch){ if(far>8) endPress(); } else if(far>4) lift(); },
+      end:ev=>{ if(ev.pointerId===pointerId) endPress(); } };
+    pressRef.current=p;
+    window.addEventListener("pointermove",p.move); window.addEventListener("pointerup",p.end); window.addEventListener("pointercancel",p.end);
+  };
+  useEffect(()=>{ if(!edit) return; const still=ev=>{ if(drag.current) ev.preventDefault(); };
+    window.addEventListener("touchmove",still,{passive:false}); return ()=>{ window.removeEventListener("touchmove",still); endPress(); }; },[edit]);
+  /* showing or hiding a tile; a hidden daily tile stops its daily content too */
+  const showTile=(id,on)=>{ setTileActive(id,on); if(!SHARED_KEYS.has(id)) return;
+    if(on&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{});
+    if(!on&&genEnabled(id)) Promise.resolve(disableDailyTile(id)).catch(()=>{}); };
+  const showTileRef=useRef(showTile); showTileRef.current=showTile;
+  const hideTile=(id,label)=>{ showTile(id,false); notify(`${label} hidden`,()=>showTileRef.current(id,true)); };
+
   /* Settings save as they change: a field when it is left (or Enter), a choice when it is made. */
   const commitProfile=()=>{
     const next=nameField.trim()||"Fefe"; if(next!==profileName){ save("profileName",next); setProfileName(next); } setNameField(next);
@@ -7002,7 +7047,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const generated=DAILY_CONTENT_KEYS.includes(id), ready=!generated||validDailyTile(id,view[id]);
     const state=generated&&!ready?dailyStateFor(id):null;
     const visualDone=ready&&(!!done||!!manualTileDone[id]);
-    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={topright} status={generated&&ready?"Saved today":null} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state} shared={sharedIssueKeys.has(id)}/>:children}</Tile>;
+    return <Tile key={id} id={id} label={label} done={visualDone} size={sz(id)} cols={cols} edit={page==="dashboard"&&edit} lifted={lifted===id} place={page==="dashboard"?packed[id]:undefined} topright={topright} status={generated&&ready?"Saved today":null} contentState={generated?(ready?"ready":state.state):undefined} onTap={ready?(onTap||(()=>toggleManualTile(id))):undefined} insights={ready?tileInsights[id]:undefined} onMoveStart={onMoveStart} onPress={onTilePress} onHide={hideTile} onMoveBy={(dx,dy)=>{const at=packed[id];if(!at)return;const w=Math.min(sz(id).c,cols);const x=Math.max(0,Math.min(cols-w,at.x+dx)),y=Math.max(0,at.y+dy);freezeTiles(packed);placeTile(id,x,y);requestAnimationFrame(()=>save("tilePins",pinsRef.current));}}>{state?<DailyLoadState {...state} shared={sharedIssueKeys.has(id)}/>:children}</Tile>;
   };
   const RetryNote=()=>null;
 
@@ -7152,9 +7197,6 @@ function App({forceSignIn=false,initialAuthMode="login"}){
         const tileRows=ALL.filter(id=>widgets[id]).map(id=>({id,label:widgets[id].props.label})).sort((a,b)=>a.label.localeCompare(b.label));
         const tileRow=t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeTiles.includes(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>;
         const perDay=Math.min(knowledgePerDay,Math.max(1,knowledgePool.length));
-        const showTile=(id,on)=>{ setTileActive(id,on); if(!SHARED_KEYS.has(id)) return;
-          if(on&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{});
-          if(!on&&genEnabled(id)) Promise.resolve(disableDailyTile(id)).catch(()=>{}); };
         const ios=typeof navigator.standalone==="boolean";
         const pushFoot=pushNote||(pushHere==="unsupported"?(ios?"Open the app from your Home Screen to turn this on.":"This browser can't show notifications."):pushHere==="denied"?"Notifications are blocked for this app in your settings.":null);
         const panes={
@@ -7291,9 +7333,50 @@ function GoalInput({onAdd,placeholder,compact}){
    expanded editor, so the daily view stays a row of tap targets. A text-only habit
    keeps its name, since that name is its only face. */
 const splitHabit=h=>{ const parts=String(h.name||"").trim().split(/\s+/), hasIcon=/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/u.test(parts[0]||""), icon=hasIcon?parts.shift():""; return {icon,label:hasIcon?parts.join(" "):h.name}; };
+/* Habits fill their tile whatever their number: every row/column split is tried and the one giving
+   the biggest circles wins. Emoji habits stay circles; a habit with a written name becomes a pill
+   when a circle would be too small to read it. */
+function habitFit(n,width,height,written){
+  const gap=Math.round(Math.max(8,Math.min(14,width*.035)));
+  let best=null;
+  for(let cols=1;cols<=Math.max(1,n);cols++){
+    const rows=Math.ceil(n/cols), cw=(width-(cols-1)*gap)/cols, ch=(height-(rows-1)*gap)/rows, d=Math.min(cw,ch,104);
+    if(!best||d>best.d+.5) best={cols,d,cw};
+  }
+  const d=Math.max(30,Math.floor(best.d)), w=written&&d<84&&best.cw>d*1.15?Math.floor(Math.min(best.cw,d*2.4)):d, rows=Math.ceil(n/best.cols);
+  return {cols:best.cols,d,w,gap,bw:best.cols*w+(best.cols-1)*gap,bh:rows*d+(rows-1)*gap};
+}
+/* the tile's ⤢ sits in its top-right corner: the habits keep clear of it, by narrowing or lowering
+   the set, whichever leaves the bigger circles */
+function habitFitClear(n,width,height,written){
+  const clear=f=>(width+f.bw)/2<=width-30||(height-f.bh)/2>=24, full=habitFit(n,width,height,written);
+  if(clear(full)) return {...full,height};
+  const options=[habitFit(n,width-60,height,written),habitFit(n,width,height-48,written)].filter(clear).sort((a,b)=>b.d-a.d);
+  return {...(options[0]||full),height};
+}
 function HabitsCard({habits,doneToday,onToggle,onChange}){
   const {expanded}=useTilePresentation();
-  return <div className={"hgrid habitBoard"+(expanded?" editing":"")}>
+  const boardRef=useRef(null), [fit,setFit]=useState(null);
+  const count=Math.max(1,habits.length), written=habits.some(h=>!splitHabit(h).icon);
+  /* the tile hangs this content in its frame after it renders, so the frame is looked up then */
+  useEffect(()=>{
+    if(expanded){ setFit(null); return; }
+    let live=true, frame=0, tries=0, watch=null;
+    const attach=()=>{
+      const mount=live&&boardRef.current&&boardRef.current.closest(".tileMount"), tile=mount&&mount.closest(".tile");
+      if(!tile){ if(live&&++tries<20) frame=requestAnimationFrame(attach); return; }
+      // the room is the tile's own inside below the mount's top: the mount itself grows with what it holds
+      const measure=()=>{ if(!live) return; const cs=getComputedStyle(tile), width=mount.clientWidth,
+          height=Math.floor(tile.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom)-parseFloat(cs.borderBottomWidth)-mount.getBoundingClientRect().top);
+        if(width<40||height<40) return;
+        const next=habitFitClear(count,width,height,written); setFit(prev=>prev&&prev.d===next.d&&prev.w===next.w&&prev.cols===next.cols&&prev.height===next.height?prev:next); };
+      measure(); if(typeof ResizeObserver!=="undefined"){ watch=new ResizeObserver(measure); watch.observe(tile); }
+    };
+    attach();
+    return ()=>{ live=false; cancelAnimationFrame(frame); if(watch) watch.disconnect(); };
+  },[expanded,count,written]);
+  const fitStyle=fit?{"--hD":fit.d+"px","--hW":fit.w+"px","--hG":fit.gap+"px",width:fit.bw+"px",height:fit.height+"px"}:undefined;
+  return <div ref={boardRef} className={"hgrid habitBoard"+(expanded?" editing":"")+(fit?" fitted":"")+(fit&&fit.w>fit.d?" pills":"")} style={fitStyle}>
     {habits.map(h=>{ const on=!!doneToday[h.id], {icon,label}=splitHabit(h); return (
       <div className="habitControl" key={h.id}>
         <button className={"hsq"+(icon?" emojiOnly":"")+(on?" on":"")} aria-label={h.name} title={label||h.name} aria-pressed={on} onClick={()=>onToggle(h.id)}>
@@ -7618,8 +7701,8 @@ function nextBirthday(list){
   return best;
 }
 const MONTH_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-/* The next birthday as a wrapped present: the tile's own pink box, a gold ribbon and bow, and a
-   paper gift tag on a string from the bow, counting the days. */
+/* The next birthday as a wrapped present: the tile's own pink box with a gold ribbon and bow.
+   How far away it is reads under the name, never on a tag. */
 /* Streak: the flame is the gauge. Its silhouette fills from the bottom like a liquid as today's
    tiles get done, the percentage riding on it; at 100% the flame is full, the number gives way
    and it flickers. Under it: the current streak, the best one and the perfect days of the last
@@ -7684,18 +7767,21 @@ function WatchCard({timeZone}){
 }
 /* The gift opens when the tile is tapped done: the lid with its bow flips up and confetti
    comes out of the box. The tag hangs from the box, so it stays put. */
-function BirthdayGift({days}){
+function BirthdayGift(){
   return <svg className="bdayGiftArt" viewBox="0 0 120 112" aria-hidden="true">
-    <rect x="18" y="50" width="84" height="56" rx="8" fill="var(--accent)"/>
-    <rect className="bdayInside" x="21" y="49" width="78" height="7" rx="3" fill="#000" opacity=".2"/>
-    <rect x="18" y="50" width="84" height="8" fill="#000" opacity=".1"/>
-    <rect x="53" y="50" width="14" height="56" fill="#FFC94A"/>
+    <rect x="22" y="54" width="76" height="50" rx="8" fill="var(--accent)"/>
+    <rect className="bdayInside" x="25" y="53" width="70" height="7" rx="3" fill="#000" opacity=".2"/>
+    <rect x="22" y="54" width="76" height="9" fill="#000" opacity=".09"/>
+    <rect x="54" y="54" width="12" height="50" fill="#FFC94A"/>
     <g className="bdayLid">
-      <path d="M60 31C50 14 33 13 34 24c1 8 15 9 26 7Z" fill="#FFC94A"/><path d="M60 31c10-17 27-18 26-7-1 8-15 9-26 7Z" fill="#FFC94A"/>
-      <path d="M60 31C53 22 43 19 41 24" stroke="#E8A520" strokeWidth="1.6" fill="none" strokeLinecap="round"/><path d="M60 31c7-9 17-12 19-7" stroke="#E8A520" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
-      <rect x="13" y="33" width="94" height="19" rx="6" fill="var(--accent)"/>
-      <rect x="53" y="33" width="14" height="19" fill="#FFC94A"/>
-      <circle cx="60" cy="31" r="5.5" fill="#F4B532"/>
+      <path d="M60 37C52 36 37 37 34.5 29.5 32.4 23 41 18.5 48 23.5 53 27 57 31.5 60 37Z" fill="#FFC94A"/>
+      <path d="M60 37C68 36 83 37 85.5 29.5 87.6 23 79 18.5 72 23.5 67 27 63 31.5 60 37Z" fill="#FFC94A"/>
+      <path d="M57 35C51 31 44 27 41 28.5" stroke="#E8A520" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
+      <path d="M63 35C69 31 76 27 79 28.5" stroke="#E8A520" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
+      <rect x="16" y="37" width="88" height="19" rx="6" fill="var(--accent)"/>
+      <rect x="16" y="37" width="88" height="9.5" rx="6" fill="#fff" opacity=".14"/>
+      <rect x="54" y="37" width="12" height="19" fill="#FFC94A"/>
+      <rect x="54.5" y="31.5" width="11" height="8" rx="3.5" fill="#F4B532"/>
     </g>
     <g className="bdayConfetti">
       <rect x="66" y="22" width="5" height="10" rx="1.5" fill="#FFC94A" transform="rotate(-20 68 27)"/>
@@ -7706,16 +7792,9 @@ function BirthdayGift({days}){
       <rect x="56" y="6" width="5" height="10" rx="1.5" fill="#fff" transform="rotate(12 58 11)"/>
       <circle cx="88" cy="42" r="2.4" fill="#FFC94A"/>
     </g>
-    <path className="bdayTagString" d="M67 56c7 2 11 7 12.5 13" fill="none" stroke="#E8A520" strokeWidth="1.4" strokeLinecap="round"/>
-    <g className="bdayTag" transform="translate(76 58) rotate(-10)">
-      <path d="M0 9 8 1h29a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H8L0 25Z" fill="#FFFDF7" stroke="rgba(0,0,0,.08)" strokeWidth=".8"/>
-      <circle cx="7.5" cy="17" r="2.2" fill="var(--accent)" opacity=".9"/>
-      <text x="25" y={days>99?"20":"21"} textAnchor="middle" fontFamily="'Nunito',sans-serif" fontWeight="900" fontSize={days>99?"11":"14"} fill="var(--accentDark)">{days}</text>
-      <text x="25" y="29" textAnchor="middle" fontFamily="'Nunito',sans-serif" fontWeight="850" fontSize="5" letterSpacing=".1em" fill="var(--accentDark)">{days===1?"DAY":"DAYS"}</text>
-    </g>
   </svg>;
 }
-/* Birthdays: the next birthday (a gift with its tag) or today's cake. Tapping the tile marks it done
+/* Birthdays: the next birthday (a wrapped present) or today's cake. Tapping the tile marks it done
    like any other tile; the ⤢ pop-up holds the list: add someone, then everyone in date order. */
 function BirthdaysCard({birthdays,today,onAdd,onRemove}){
   const {expanded}=useTilePresentation();
@@ -7728,9 +7807,9 @@ function BirthdaysCard({birthdays,today,onAdd,onRemove}){
         <div className="birthdayTodayText"><div className="birthdayTodayName" data-fit-shrink=".7">{today.map(b=>b.name).join(", ")}</div><div className="muted birthdayTodayMessage" data-fit-drop="10">Birthday today</div></div>
       </div> : <div className="birthdayNextWrap">
         {next ? <div className="bdayGift">
-          <BirthdayGift days={next.days}/>
+          <BirthdayGift/>
           <div className="bdayGiftName" data-fit-shrink=".7">{next.name}</div>
-          <div className="bdayGiftWhen">{next.days===1?"Tomorrow · ":""}{MONTH_ABBR[Number(next.month)-1]||""} {Number(next.day)}</div>
+          <div className="bdayGiftWhen">{next.days===1?"Tomorrow":`In ${next.days} days`} · {MONTH_ABBR[Number(next.month)-1]||""} {Number(next.day)}</div>
         </div> : <div className="birthdayStatus">No birthdays yet</div>}
       </div>}
     </div>
@@ -8195,6 +8274,8 @@ const genHistory=async()=>{
   const recent=[]; for(let i=7;i>=1;i--){ const h=(load("daily:"+addDays(todayKey,-i),{})||{}).history; if(h&&h.period) recent.push(h.period); }
   return historyRecord(todayKey,candidates,historyFallbackIndex(candidates,recent),"",nowYear);
 };
+/* the small arrow after a link that leaves the app, drawn so no phone turns it into an emoji */
+const ExtArrow=()=><svg className="extArrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 function HistoryCard({h,busy,onGenerate}){
   const {expanded}=useTilePresentation();
   const font=h&&HISTORY_FONTS[h.period];
@@ -8210,7 +8291,7 @@ function HistoryCard({h,busy,onGenerate}){
     <div className="histHead">
       <div className="histYearRow">
         <span className="histYear" style={font?{fontFamily:`'${font[0]}', ${font[2]}`,fontWeight:font[1],letterSpacing:0,"--histScale":font[3]}:undefined}>{h.yearLabel}</span>
-        {short&&<span className="histDay">{short}</span>}
+        {short&&<span className="histDay" role="img" aria-label={day}><small>{short.split(" ")[0]}</small><b>{short.split(" ")[1]}</b></span>}
       </div>
       <span className="histPeriod">{h.period}</span>
     </div>
@@ -8221,7 +8302,7 @@ function HistoryCard({h,busy,onGenerate}){
         <div className="histMoreText">
           {h.page.title&&<div className="histMoreTitle">{h.page.title}</div>}
           {h.page.extract&&<p>{h.page.extract}</p>}
-          {h.page.url&&<a className="histLink" href={h.page.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Read on Wikipedia ↗</a>}
+          {h.page.url&&<a className="histLink" href={h.page.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Read on Wikipedia<ExtArrow/></a>}
         </div>
       </div>}
       {Array.isArray(h.others)&&h.others.length>0&&<div className="histOthers">
@@ -8424,7 +8505,7 @@ function CountryCard({onNamed}){
         {f.borders&&f.borders.length?<div><dt>Neighbours</dt><dd>{f.borders.join(", ")}</dd></div>:f.landlocked===false&&f.borders?<div><dt>Neighbours</dt><dd>None by land</dd></div>:null}
       </dl>
       {f.extract&&<p className="countryAbout">{f.extract}</p>}
-      {f.url&&<a className="countryLink" href={f.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Read on Wikipedia ↗</a>}
+      {f.url&&<a className="countryLink" href={f.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Read on Wikipedia<ExtArrow/></a>}
     </div>
   </div>;
 }
@@ -8447,7 +8528,20 @@ const ART_SEARCHES=[
   page=>`${ART_API}?query[term][is_public_domain]=true&fields=${ART_FIELDS}&limit=1&page=${page}`
 ];
 const artText=html=>String(html||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,"\"").replace(/&#0?39;|&rsquo;/g,"’").replace(/&lsquo;/g,"‘").replace(/&ldquo;/g,"“").replace(/&rdquo;/g,"”").replace(/&mdash;/g,"—").replace(/&ndash;/g,"–").replace(/\s+/g," ").trim();
-const artFirstSentences=(text,n)=>{ const parts=String(text||"").match(/[^.!?]+[.!?]+["”’)]?\s*/g); return parts?parts.slice(0,n).join("").trim():String(text||"").trim(); };
+/* The first n sentences. A full stop after an initial ("J. M. W. Turner"), a common
+   abbreviation ("St.", "c.") or before a lower-case word does not end a sentence. */
+const ART_ABBREVIATIONS=/^(?:Mr|Mrs|Ms|Dr|Prof|St|Ste|Mt|Ft|Jr|Sr|Gen|Col|Capt|Rev|c|ca|no|nos|vol|fig|pl|cat|inv|approx|b|d|fl|e\.g|i\.e|[A-Z](?:\.[A-Z])+)$/i;
+const artFirstSentences=(text,n)=>{
+  const t=String(text||"").replace(/\s+/g," ").trim(), out=[], stop=/[.!?]+["”’)]?(?=\s|$)/g;
+  let from=0, m;
+  while(out.length<n&&(m=stop.exec(t))){
+    const end=m.index+m[0].length, word=(t.slice(from,m.index).match(/(\S+)$/)||["",""])[1].replace(/^[(“"‘]+/,""), next=t.slice(end).trimStart();
+    if(m[0][0]==="."&&(/^[A-Z]$/.test(word)||ART_ABBREVIATIONS.test(word)||(next&&!/^[A-Z0-9“"‘(]/.test(next)))) continue;
+    out.push(t.slice(from,end).trim()); from=end;
+  }
+  if(out.length<n&&from<t.length) out.push(t.slice(from).trim());
+  return out.join(" ");
+};
 /* a search hit becomes what the tile needs; anything not public domain or without an image is refused */
 const artFromHit=(a,config)=>{
   if(!a||!a.image_id||a.is_public_domain===false||!String(a.title||"").trim()) return null;
@@ -8494,15 +8588,16 @@ const artCentury=date=>{
    work edge to edge, another tap names it (title, artist, century) and marks the tile done;
    after that a tap hides or shows the name again. The stage is kept for the day. */
 const ART_STAGES=["detail","full","named"];
+const ART_SAVE_VERSION=2; // 2: descriptions keep sentences with initials whole
 function ArtCard({onNamed}){
   const {expanded}=useTilePresentation();
-  const cached=()=>{ const c=load("artOfDay",null); return c&&c.date===todayKey&&c.art&&c.art.image?c.art:null; };
+  const cached=()=>{ const c=load("artOfDay",null); return c&&c.date===todayKey&&c.v===ART_SAVE_VERSION&&c.art&&c.art.image?c.art:null; };
   const [art,setArt]=useState(cached);
   const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
   const [big,setBig]=useState(true);
   useEffect(()=>{
     if(art) return; let live=true; setFailed(false);
-    fetchArtOfDay(todayKey).then(found=>{ if(!live) return; if(found){ save("artOfDay",{date:todayKey,art:found}); setArt(found); } else setFailed(true); });
+    fetchArtOfDay(todayKey).then(found=>{ if(!live) return; if(found){ save("artOfDay",{date:todayKey,v:ART_SAVE_VERSION,art:found}); setArt(found); } else setFailed(true); });
     return ()=>{ live=false; };
   },[art,attempt]);
   const [stage,setStage]=useState(()=>{ const c=load("artStage",null); return c&&c.date===todayKey&&ART_STAGES.includes(c.stage)?c.stage:"detail"; });
@@ -8531,12 +8626,11 @@ function ArtCard({onNamed}){
         style={art.lqip?{backgroundImage:`url("${art.lqip}")`}:undefined} onError={()=>{ if(src===art.imageLarge) setBig(false); }}/>
     </div>
     <figcaption className="artLabel">
-      <span className="artTitle">{art.title}</span>
+      {expanded&&art.url?<a className="artTitle artTitleLink" href={art.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>{art.title}<ExtArrow/></a>:<span className="artTitle">{art.title}</span>}
       {by&&<span className="artBy">{by}</span>}
       {expanded&&<>
         {artShortMeta(art)&&<span className="artMeta">{artShortMeta(art)}</span>}
         {art.about&&<p className="artAbout">{art.about}</p>}
-        <a className="artSource" href={art.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>Art Institute of Chicago ↗</a>
       </>}
     </figcaption>
   </figure>;
