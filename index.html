@@ -4010,7 +4010,7 @@ const SHARED_KEYS=new Set(["word","worth","spanish","german","music","world","ph
    whole-state snapshot. See worker/health-ingest.js. Set to "" to disable. */
 const HEALTH_URL="https://fefe-health.fefedashboard.workers.dev";
 const getHealthToken=()=> localStorage.getItem("fefe_healthToken")||"";
-const SYNC_EXCLUDE=new Set(["fefe_memoryWeb","fefe_memoryOutbox","fefe_memoryLayout","fefe_weatherLive","fefe_apiKey","fefe_garminKey","fefe_syncId","fefe_syncStamp","fefe_healthToken","fefe_accountToken","fefe_accountEmail","fefe_deviceDisplay"]);
+const SYNC_EXCLUDE=new Set(["fefe_keyMoved","fefe_memoryWeb","fefe_memoryOutbox","fefe_memoryLayout","fefe_weatherLive","fefe_apiKey","fefe_garminKey","fefe_syncId","fefe_syncStamp","fefe_healthToken","fefe_accountToken","fefe_accountEmail","fefe_deviceDisplay"]);
 const getSyncId=()=> localStorage.getItem("fefe_syncId")||"";
 const ACCOUNT_TOKEN_KEY="fefe_accountToken";
 const ACCOUNT_EMAIL_KEY="fefe_accountEmail";
@@ -4151,14 +4151,13 @@ const DAILY_TILE_LABELS={history:"History",word:"Word",worth:"Knowledge",spanish
 const DAILY_SETUP_STATES=new Set(["disabled","personal_key","missing_key","invalid_key","missing_course","server_unconfigured","service_update","browser_lock_unavailable","signin_required"]);
 /* Every problem reads in a glance: a short title, one short line (shown in the pop-up, a hover
    hint on the tile) and one action. Tiles that share a problem are told once, together. */
-function dailyIssueInfo(key,state,message="",personalOverride=false){
-  const personal=key==="academic"||personalOverride;
+function dailyIssueInfo(key,state,message=""){
   const brief=text=>text&&text.length<=70?text:"";
   const info={
-    disabled:["Off in Settings","Turned off in Settings › Daily content.","enable","Turn on"],
+    disabled:["Not turned on","Its daily content is off.","enable","Turn on"],
     personal_key:["Needs your Claude key","Add it in Settings › Connections.","key","Add key"],
-    missing_key:personal?["Needs your Claude key","Add it in Settings › Connections.","key","Add key"]:["Service key missing","The service owner adds it in Cloudflare.","settings","Details"],
-    invalid_key:personal?["Claude key rejected","Update it in Settings › Connections.","key","Update key"]:["Service key rejected","The service owner updates it in Cloudflare.","settings","Details"],
+    missing_key:["Needs your Claude key","Add it in Settings › Connections.","key","Add key"],
+    invalid_key:["Claude key refused","Update it in Settings › Connections.","key","Update key"],
     missing_course:["No course notes","Add a course to study from.","courses","Add notes"],
     server_unconfigured:["Service needs setup","The service owner finishes it in Cloudflare.","settings","Details"],
     service_update:["Service needs an update","The service owner redeploys it.","settings","Details"],
@@ -4611,7 +4610,7 @@ async function philoReplyFromServer(question,history,thinker){
   const data=await res.json().catch(()=>({}));
   if(res.ok&&String(data.reply||"").trim()) return String(data.reply).trim();
   if(res.status===404) throw fail("server_outdated","Your daily server doesn’t answer Philosophy yet. Paste the updated worker into Cloudflare once, or add your own Claude API key in Settings.");
-  const code=["invalid_key","rate_limit","signin_required"].includes(data.code)?data.code:"error";
+  const code=["invalid_key","missing_key","rate_limit","signin_required"].includes(data.code)?data.code:"error";
   throw fail(code,typeof data.error==="string"&&data.error?data.error.slice(0,220):"The daily server couldn’t answer (HTTP "+res.status+").");
 }
 /* PHILO_REPLY_END */
@@ -5163,7 +5162,6 @@ const SETTINGS_SECTIONS=[
   {id:"notifications",label:"Notifications",icon:"bell",color:"#F25C54"},
   {id:"appearance",label:"Appearance",icon:"palette",color:"#E85C87"},
   {id:"location",label:"Location",icon:"pin",color:"#1595B8"},
-  {id:"daily",label:"Daily content",icon:"sparkle",color:"#E6902E"},
   {id:"connections",label:"Connections",icon:"plug",color:"#0FAF83"},
   {id:"data",label:"Data",icon:"box",color:"#7B8190"}
 ];
@@ -5796,7 +5794,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const [birthdays,setBirthdays]=useState(()=>load("birthdays",[]));
   const [people,setPeople]=useState(()=>load("peopleMet",[]));
   const [recallList,setRecallList]=useState(()=>load("recall",[]));
-  const [keyField,setKeyField]=useState(()=>getKey());
+  const [keyField,setKeyField]=useState("");
   const [profileName,setProfileName]=useState(()=>load("profileName","Fefe"));
   const [nameField,setNameField]=useState(()=>load("profileName","Fefe"));
   const [usernameField,setUsernameField]=useState(()=>load("profileUsername",""));
@@ -5839,10 +5837,9 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const [deviceDisplay,setDeviceDisplay]=useState(()=>{try{const value=localStorage.getItem("fefe_deviceDisplay");return ["compact","comfortable","roomy"].includes(value)?value:"comfortable";}catch{return "comfortable";}});
   useEffect(()=>{document.body.dataset.display=deviceDisplay;try{localStorage.setItem("fefe_deviceDisplay",deviceDisplay);}catch{}},[deviceDisplay]);
 
-  /* Daily AI content: which shared server-generated tiles to actually produce
-     each day. null = all (default). Untick a tile → the worker stops spending
-     tokens on it. Persisted to the worker (shared_config) so its cron obeys. */
-  const SHARED_AI_TILES=[["word","Word"],["worth","Knowledge"],["history","History"],["spanish","Español"],["german","Deutsch"],["music","Song"],["world","World news"],["philo","Philosophy"]];
+  /* Daily content follows the tiles: the server makes a tile's content each day while the tile is
+     shown (Settings › Tiles) and stops when it is hidden, so no tokens go to tiles nobody reads.
+     The list lives on the worker (shared_config) so its cron obeys. */
   const [genPrefs,setGenPrefs]=useState(()=>{
     const stored=load("genPrefs",null);
     if(!Array.isArray(stored))return null;
@@ -5854,22 +5851,18 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     return next;
   });
   const [genCfgStatus,setGenCfgStatus]=useState("");   // the daily service: checking | connected | update | unreachable
-  const [genSave,setGenSave]=useState("");             // the last save of the choices: saving | saved | unsaved
   const [genCfgBusy,setGenCfgBusy]=useState(false);
   const genEnabled=id=> (genPrefs===null?(genServerState?.tiles||["word","german"]):genPrefs).includes(id);
-  /* `track` shows the save in Settings; background saves (a migration, a tile introduced on its own) stay quiet */
-  const pushGenConfig=async(tiles,{track=true}={})=>{
+  const pushGenConfig=async tiles=>{
     if(!SHARED_URL) return;
-    const mark=state=>{ if(track) setGenSave(state); };
-    mark("saving");
-    try{ const r=await fetch(SHARED_URL+"/shared/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tiles}),signal:AbortSignal.timeout(15000)}); if(!r.ok) throw new Error("bad"); mark("saved"); return true; }
-    catch(e){ mark("unsaved"); return false; }
+    try{ const r=await fetch(SHARED_URL+"/shared/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tiles}),signal:AbortSignal.timeout(15000)}); if(!r.ok) throw new Error("bad"); return true; }
+    catch(e){ return false; }
   };
-  const toggleGenTile=(id)=>{
-    const base = genPrefs===null ? (genServerState?.tiles||["word","german"]) : genPrefs.slice();
-    const turningOn=!base.includes(id), next = turningOn ? [...base,id] : base.filter(x=>x!==id);
-    setGenPrefs(next); save("genPrefs",next);
-    Promise.resolve(pushGenConfig(next)).then(ok=>{ if(ok&&turningOn&&activeTiles.includes(id)&&!validDailyTile(id,load("daily:"+todayKey,{})[id])){ updateLoadStatus({[id]:{state:"missing"}}); runGen([id],{silent:true}); } }).catch(()=>{});
+  /* hiding a tile stops its daily content */
+  const disableDailyTile=async key=>{
+    const base=load("genPrefs",null)||(genServerState&&genServerState.tiles)||["word","german"],next=base.filter(x=>x!==key);
+    if(next.length===base.length) return;
+    if(await pushGenConfig(next)){ setGenPrefs(next); save("genPrefs",next); setGenServerState(st=>st&&st!=="old"?{...st,tiles:next}:st); }
   };
   const [genServerState,setGenServerState]=useState(null); // null unknown | "old" | {tiles,all}
   const verifyGenConfig=async({silent=false}={})=>{
@@ -5881,7 +5874,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
       const doc=await r.json();
       const effective=doc&&(Array.isArray(doc.active)?doc.active:doc.tiles);
       if(!Array.isArray(effective))throw new Error("no-route");
-      setGenServerState({tiles:effective,all:doc.all||SHARED_AI_TILES.map(t=>t[0]),safe:!!doc.safeRetry});
+      setGenServerState({tiles:effective,all:doc.all||[...SHARED_KEYS],safe:!!doc.safeRetry});
       setGenCfgStatus(doc.safeRetry?"connected":"update");
     }catch(e){
       setGenServerState("old");
@@ -5889,7 +5882,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     }
   };
   useEffect(()=>{if(SHARED_URL)verifyGenConfig({silent:true});},[]);
-  useEffect(()=>{if(GEN_PREFS_MIGRATED&&SHARED_URL){GEN_PREFS_MIGRATED=false;Promise.resolve(pushGenConfig(genPrefs,{track:false})).catch(()=>{});}},[]);
+  useEffect(()=>{if(GEN_PREFS_MIGRATED&&SHARED_URL){GEN_PREFS_MIGRATED=false;Promise.resolve(pushGenConfig(genPrefs)).catch(()=>{});}},[]);
 
 
   useEffect(()=>{
@@ -6372,7 +6365,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
           let value;
           if(key==="academic"&&SHARED_URL){
             const cs=load("courses",[]),ptr=load("academicPtr",0),course=cs[ptr%cs.length];
-            const response=await fetch(SHARED_URL+"/daily/personal",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+getAccountToken()},body:JSON.stringify({date:todayKey,key,apiKey:getKey(),course,avoid:(load("courseCoverage",{})[course?.id]||[]).slice(-12)}),signal:AbortSignal.timeout(65000)});
+            const response=await fetch(SHARED_URL+"/daily/personal",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+getAccountToken()},body:JSON.stringify({date:todayKey,key,course,avoid:(load("courseCoverage",{})[course?.id]||[]).slice(-12)}),signal:AbortSignal.timeout(65000)});
             const doc=await readDailyResponse(response);
             if(doc.date!==todayKey)throw Error("wrong_day");
             value=doc.content&&doc.content[key];
@@ -6597,8 +6590,8 @@ function App({forceSignIn=false,initialAuthMode="login"}){
   const setPhiloMode=mode=>persistPhiloChat({...philoChat,mode});
   // what a failed reply says: only text written for people (philoText), never a raw error
   const philoMessage=e=>(e&&e.philoText)||"Couldn’t receive a reply. Retry in a moment.";
-  const philoProblem=e=>{ const state=e&&e.dailyState, known=["server_outdated","offline","rate_limit","invalid_key","signin_required"].includes(state);
-    return dailyIssueInfo("philo",known?state:"error",known?"":(e&&e.philoText)||"",!(e&&e.viaServer)); };
+  const philoProblem=e=>{ const state=e&&e.dailyState, known=["server_outdated","offline","rate_limit","invalid_key","missing_key","signin_required"].includes(state);
+    return dailyIssueInfo("philo",known?state:"error",known?"":(e&&e.philoText)||""); };
   const philoRestart=()=>{ unsetRitual("philo"); setPhiloError(""); persistPhiloChat({initial:"",messages:[],mode:philoChat.mode||"standard"}); };
   const philoSubmitInitial=async(text)=>{
     const q=daily && daily.philo && philoQuestionOf(daily.philo,todayKey); if(!q) return;
@@ -6710,12 +6703,34 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     const next=nameField.trim()||"Fefe"; if(next!==profileName){ save("profileName",next); setProfileName(next); } setNameField(next);
     const user=usernameField.trim(); if(user!==load("profileUsername","")) save("profileUsername",user); setUsernameField(user);
   };
-  const commitKey=()=>{
-    const k=keyField.trim(); if(k===getKey()) return;
-    localStorage.setItem("fefe_apiKey",k); setKeyField(k);
-    updateLoadStatus({academic:{state:k?"missing":"personal_key"}});
-    notify(k?"Claude key saved.":"Claude key removed.");
+  /* One Claude key for every tile. It is saved to the account on the server, which makes every
+     tile's content with it; the app only learns its last four characters back. This device keeps
+     a copy for the few things it still asks Claude itself. Signed out, it stays on this device. */
+  const [serverKey,setServerKey]=useState(null);   // {set,mine,end} once known
+  const [keyNote,setKeyNote]=useState(""),[keyBusy,setKeyBusy]=useState(false);
+  const keyCall=async body=>{ const token=getAccountToken(); if(!token) throw new Error("account");
+    const r=await fetch(SHARED_URL+"/account/claude-key",{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",signal:AbortSignal.timeout(20000)});
+    const data=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(data.code||"server"),{note:data.error}); return data; };
+  /* tiles that were waiting for a key load now */
+  const reloadWithKey=()=>{ const waiting=ALL_GEN_KEYS.filter(key=>activeNow.has(key)&&!validDailyTile(key,view[key]));
+    if(!waiting.length) return; updateLoadStatus(Object.fromEntries(waiting.map(key=>[key,{state:"missing"}]))); Promise.resolve(runGen(waiting,{silent:true})).catch(()=>{}); };
+  const saveKey=async k=>{
+    setKeyNote("");
+    if(!SHARED_URL||!getAccountToken()){ if(k) localStorage.setItem("fefe_apiKey",k); else localStorage.removeItem("fefe_apiKey"); setKeyField(""); notify(k?"Claude key saved.":"Claude key removed."); return; }
+    setKeyBusy(true);
+    try{ const doc=await keyCall({key:k}); setServerKey({set:!!doc.set,mine:!!doc.mine,end:doc.end||null});
+      if(k) localStorage.setItem("fefe_apiKey",k); else localStorage.removeItem("fefe_apiKey");
+      setKeyField(""); notify(k?"Claude key saved.":"Claude key removed."); if(k) reloadWithKey(); }
+    catch(e){ setKeyNote(e.message==="invalid_key"?(e.note||"Claude refused this key."):e.message==="not_owner"?"Another account set the key.":"Couldn't save the key. Try again."); }
+    finally{ setKeyBusy(false); }
   };
+  const commitKey=()=>{ const k=keyField.trim(); if(k) saveKey(k); };
+  useEffect(()=>{ if(!SHARED_URL||!getAccountToken()) return; let live=true;
+    keyCall().then(doc=>{ if(!live) return; setServerKey({set:!!doc.set,mine:!!doc.mine,end:doc.end||null});
+      /* a key kept only on this device from before moves to the account once */
+      if(!doc.set&&getKey()&&!load("keyMoved",false)){ save("keyMoved",true); keyCall({key:getKey()}).then(d=>{ if(live){ setServerKey({set:!!d.set,mine:!!d.mine,end:d.end||null}); reloadWithKey(); } }).catch(()=>{}); }
+    }).catch(()=>{});
+    return ()=>{ live=false; }; },[accountSignedIn]);
   const pickBackground=value=>{ setBackgroundTheme(value); save("backgroundTheme",value); };
 
   const resetLayout=()=>{
@@ -6812,17 +6827,17 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     if(SHARED_URL&&SHARED_KEYS.has(key)&&Array.isArray(genPrefs)&&!genPrefs.includes(key))effectiveDailyStatus[key]={state:"disabled"};
     else if(key==="academic"&&!DAILY_SETUP_STATES.has(loadStatus[key]?.state)){
       if(!courses.some(course=>course.content?.trim()))effectiveDailyStatus[key]={state:"missing_course"};
-      else if(!getKey())effectiveDailyStatus[key]={state:"personal_key"};
+      else if(!SHARED_URL&&!getKey())effectiveDailyStatus[key]={state:"personal_key"};
     }
   });
   const refreshPlan=dailyRefreshPlan(expectedGenKeys,view,effectiveDailyStatus,dailyHydrated,genBusy);
-  const openDailySettings=target=>openSettings(target==="claude-key"?"connections":"daily",target==="claude-key"?"claude-key":"");
+  const openDailySettings=target=>openSettings(target==="claude-key"?"connections":"tiles",target==="claude-key"?"claude-key":"");
   const enableDailyTile=async(key,{quiet=false}={})=>{
     const base=load("genPrefs",null)||genServerState?.tiles||["word","german"],next=[...new Set([...base,key])];
     setGenCfgBusy(true);
     try{
-      if(!await pushGenConfig(next,{track:!quiet})){if(!quiet)showLoadProblems([dailyIssueInfo(key,"service_error","Couldn’t turn it on. Check the connection.")]);return;}
-      setGenPrefs(next);save("genPrefs",next);updateLoadStatus({[key]:{state:"missing"}});
+      if(!await pushGenConfig(next)){if(!quiet)showLoadProblems([dailyIssueInfo(key,"service_error","Couldn’t turn it on. Check the connection.")]);return;}
+      setGenPrefs(next);save("genPrefs",next);setGenServerState(st=>st&&st!=="old"?{...st,tiles:next}:st);updateLoadStatus({[key]:{state:"missing"}});
       await runGen([key],{silent:quiet});
     }finally{setGenCfgBusy(false);}
   };
@@ -6831,7 +6846,7 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     if(issue.actionType==="enable")return enableDailyTile(issue.key);
     if(issue.actionType==="key")return openDailySettings("claude-key");
     if(issue.actionType==="courses")return setShowCourseEditor(true);
-    if(issue.actionType==="settings")return openDailySettings("daily-content");
+    if(issue.actionType==="settings")return openSettings("connections");
     if(issue.actionType==="signin"){setAuthError("");setAccountSignedIn(false);return;}
     if(issue.actionType==="retry")return issue.key==="account"?generateToday():regenerateOne(issue.key);
   };
@@ -7132,13 +7147,14 @@ function App({forceSignIn=false,initialAuthMode="login"}){
 
       {page==="settings"&&(()=>{
         const current=SETTINGS_SECTIONS.find(x=>x.id===settingsSection)||SETTINGS_SECTIONS[0];
-        const serviceState={checking:["Checking…",""],connected:["Connected","ok"],update:["Needs an update","warn"],unreachable:["Unreachable","bad"]}[genCfgStatus]||["Not checked",""];
         const importContacts=()=>{const input=document.createElement("input");input.type="file";input.accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory,*/*";input.onchange=()=>{const file=input.files&&input.files[0];if(file)importVcf(file);};input.click();};
         /* every tile is on Today unless switched off here; switching one back on is how you meet it again */
         const tileRows=ALL.filter(id=>widgets[id]).map(id=>({id,label:widgets[id].props.label})).sort((a,b)=>a.label.localeCompare(b.label));
         const tileRow=t=><SetRow key={t.id} label={<><i className="setTileDot" style={{background:(COL[t.id]||{}).v||"#7B8190"}} aria-hidden="true"/>{t.label}</>} htmlFor={"tile-shown-"+t.id}><SetSwitch id={"tile-shown-"+t.id} label={t.label} checked={activeTiles.includes(t.id)} onChange={on=>showTile(t.id,on)}/></SetRow>;
         const perDay=Math.min(knowledgePerDay,Math.max(1,knowledgePool.length));
-        const showTile=(id,on)=>{ setTileActive(id,on); if(on&&SHARED_KEYS.has(id)&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{}); };
+        const showTile=(id,on)=>{ setTileActive(id,on); if(!SHARED_KEYS.has(id)) return;
+          if(on&&!genEnabled(id)) Promise.resolve(enableDailyTile(id,{quiet:true})).catch(()=>{});
+          if(!on&&genEnabled(id)) Promise.resolve(disableDailyTile(id)).catch(()=>{}); };
         const ios=typeof navigator.standalone==="boolean";
         const pushFoot=pushNote||(pushHere==="unsupported"?(ios?"Open the app from your Home Screen to turn this on.":"This browser can't show notifications."):pushHere==="denied"?"Notifications are blocked for this app in your settings.":null);
         const panes={
@@ -7183,18 +7199,10 @@ function App({forceSignIn=false,initialAuthMode="login"}){
               {locationMatches.map((place,i)=><SetAction key={`${place.name}-${i}`} sub={`${place.country} · ${place.timezone}`} onClick={()=>pickLocation(place)}>{place.name}{place.region?`, ${place.region}`:""}</SetAction>)}
             </SetGroup>
           </>,
-          daily:<>
-            <SetGroup foot={genSave==="saving"?"Saving…":genSave==="unsaved"?"Not saved. Check the connection and switch again.":null}>
-              {SHARED_AI_TILES.map(([id,label])=><SetRow key={id} label={label} htmlFor={"daily-enabled-"+id}><SetSwitch id={"daily-enabled-"+id} label={label} checked={genEnabled(id)} onChange={()=>toggleGenTile(id)}/></SetRow>)}
-            </SetGroup>
-            <SetGroup>
-              <SetRow label="Daily service" sub={serviceState[0]}><span className={"setDot "+serviceState[1]} aria-hidden="true"/><button type="button" className="setBtn quiet" disabled={genCfgStatus==="checking"} onClick={()=>verifyGenConfig()}>Check</button></SetRow>
-              {(genCfgStatus==="update"||genCfgStatus==="unreachable")&&<a className="setRow setAction" href="https://github.com/ferreolv/the_dashboard/blob/main/worker/README-deploy.md" target="_blank" rel="noreferrer"><span className="setRowText"><span>Setup guide</span></span></a>}
-            </SetGroup>
-          </>,
           connections:<>
-            <SetGroup label="Claude">
-              <SetRow label="API key" sub="Study, Memory, Philosophy" htmlFor="claude-key"><input id="claude-key" className="setInput" type="password" autoComplete="off" spellCheck="false" placeholder="sk-ant-…" value={keyField} onChange={e=>setKeyField(e.target.value)} onBlur={commitKey} onKeyDown={enterCommits}/></SetRow>
+            <SetGroup label="Claude" foot={keyNote||(genCfgStatus==="unreachable"?"Can't reach the daily server.":genCfgStatus==="update"?"The daily server needs an update.":null)}>
+              <SetRow label="API key" htmlFor="claude-key"><input id="claude-key" className="setInput" type="password" autoComplete="off" spellCheck="false" placeholder={keyBusy?"Checking…":serverKey&&serverKey.mine&&serverKey.end?"•••• "+serverKey.end:serverKey&&serverKey.set?"Set by another account":!serverKey&&getKey()?"•••• "+getKey().slice(-4):"sk-ant-…"} disabled={keyBusy||!!(serverKey&&serverKey.set&&!serverKey.mine)} value={keyField} onChange={e=>setKeyField(e.target.value)} onBlur={commitKey} onKeyDown={enterCommits}/></SetRow>
+              {((serverKey&&serverKey.mine)||(!serverKey&&getKey()))&&<SetAction danger onClick={()=>saveKey("")}>Remove the key</SetAction>}
             </SetGroup>
             <SetGroup label="Garmin" foot={healthToken?null:<details className="setHelp"><summary>How it works</summary><ol><li>Pick a token (8+ characters) and enter it here.</li><li>Give the same token and your Garmin login to <code>scripts/garmin_to_dashboard.py</code>.</li><li>Run its GitHub Action on a schedule.</li></ol></details>}>
               {healthToken?<>

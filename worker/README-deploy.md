@@ -7,8 +7,7 @@ several browsers request it together or the cron overlaps a manual retry.
 
 This is merged into your **existing `fefe-sync` Worker** — the file to deploy is
 [`fefe-sync.js`](fefe-sync.js). It keeps `/data` (sync) and `/rss` (news proxy)
-and adds daily-content routes plus a cron. It reuses `SYNC` KV and the
-`ANTHROPIC_API_KEY` secret, and now requires a SQLite-backed `DAILY_COORDINATOR`
+and adds daily-content routes plus a cron. It reuses `SYNC` KV, and now requires a SQLite-backed `DAILY_COORDINATOR`
 Durable Object binding for generation. Existing `shared:*` and account snapshots
 are imported on first use; the KV namespace must be preserved.
 
@@ -38,8 +37,12 @@ location-specific; Philosophy conversations still use the personal key separatel
    npx wrangler deploy
    ```
 
-   Keep the existing encrypted `ANTHROPIC_API_KEY`. No personal key belongs in
-   Wrangler configuration. `ADMIN_TOKEN` still protects the old
+   **The Claude key is set in the app**, not here: Settings › Connections › API key
+   saves it to the account (`/account/claude-key`, KV `claude_key`), and every tile
+   uses it: daily content, the cron, Philosophy and Study. The first account that
+   saves a key owns it; only that account can change or remove it, and no app is
+   ever sent it back. An old `ANTHROPIC_API_KEY` secret is only a fallback while no
+   key has been saved. No key belongs in Wrangler configuration. `ADMIN_TOKEN` still protects the old
    `/shared/regenerate` alias when configured; that alias now only retries gaps.
    A code-only paste without the binding serves existing cached content but
    returns `server_unconfigured` for missing tiles and does not call the provider.
@@ -55,10 +58,9 @@ location-specific; Philosophy conversations still use the personal key separatel
    with nothing configured it generates only **`word` + `gmat` + `german`**, so a
    fresh deploy never spends API calls on tiles nobody asked for. To change the
    set, two ways, in precedence order:
-   - **In-app (recommended):** the dashboard's **Settings → "Daily AI content"**
-     checklist. Ticking/unticking a tile writes a `shared_config` KV key the cron
-     reads, so you control it per-tile with no Cloudflare edits. The card's
-     **"Check server"** button confirms the worker is honoring your selection.
+   - **In-app (recommended):** showing or hiding a tile in the dashboard's
+     **Settings › Tiles** writes the `shared_config` KV key the cron reads: a shown
+     tile's content is made each day, a hidden one's is not.
    - **Manual fallback:** a plain-text **`SHARED_TILES`** variable
      (**Settings → Variables**) with a comma-separated list, e.g. `word,gmat,german`,
      or all nine to generate everything.

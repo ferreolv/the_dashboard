@@ -6,7 +6,7 @@
 //            /shared/regenerate -> backwards-compatible safe retry alias
 //            scheduled()        -> daily cron that pre-generates the communal tiles
 //
-// Reuses the existing SYNC KV binding and ANTHROPIC_API_KEY secret. New KV keys are
+// Reuses the existing SYNC KV binding; the Claude key is saved from the app (ANTHROPIC_API_KEY is a fallback). New KV keys are
 // namespaced `shared:*` so they never collide with the `dashboard:<code>` sync blobs.
 
 /* ---------------- shared-content config ---------------- */
@@ -252,6 +252,59 @@ function claudeReplyText(data) {
   if (!data || data.stop_reason === "refusal") return "";
   return (data.content || []).filter((b) => b && b.type === "text").map((b) => b.text).join("\n").replace(/<\/?thinking>/g, "").trim();
 }
+/* ---------------- the Claude key ----------------
+   One key for every tile. It is entered in the app (Settings › Connections) and kept here, so
+   no Cloudflare secret has to be edited. The first account that saves a key owns it: only that
+   account can change or remove it, and no app is ever sent the key back (only its last four
+   characters, to its owner). The old ANTHROPIC_API_KEY Worker secret is only a fallback while
+   no key has been saved. */
+const CLAUDE_KEY_SLOT = "claude_key";
+const CLAUDE_KEY_FORMAT = /^sk-ant-[A-Za-z0-9_-]{20,300}$/;
+let claudeKeyCache = null;
+async function savedClaudeKey(env, fresh = false) {
+  if (!fresh && claudeKeyCache && claudeKeyCache.sync === env.SYNC && Date.now() - claudeKeyCache.at < 30000) return claudeKeyCache.value;
+  let value = null;
+  try { const saved = parseObject(await env.SYNC.get(CLAUDE_KEY_SLOT)); if (CLAUDE_KEY_FORMAT.test(saved.key || "") && typeof saved.owner === "string") value = saved; } catch {}
+  claudeKeyCache = { sync: env.SYNC, at: Date.now(), value };
+  return value;
+}
+async function claudeKey(env) {
+  const saved = await savedClaudeKey(env);
+  return saved ? saved.key : (env.ANTHROPIC_API_KEY || "");
+}
+// The same bindings with the key to use, for code that reads env.ANTHROPIC_API_KEY.
+async function withClaudeKey(env) {
+  const key = await claudeKey(env);
+  return key === env.ANTHROPIC_API_KEY ? env : Object.create(env, { ANTHROPIC_API_KEY: { value: key, enumerable: true } });
+}
+// Asks Claude whether it knows the key, without spending tokens: "ok", "refused" or "unknown".
+async function checkClaudeKey(key) {
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/models?limit=1", { headers: { "x-api-key": key, "anthropic-version": "2023-06-01" }, signal: AbortSignal.timeout(15000) });
+    return res.ok ? "ok" : [401, 403].includes(res.status) ? "refused" : "unknown";
+  } catch { return "unknown"; }
+}
+async function claudeKeyRoute(env, request) {
+  const account = await authAccount(env, request);
+  if (account?.unavailable) return account.response;
+  if (!account) return sharedJson({ error: "Sign in first.", code: "signin_required" }, 401);
+  const saved = await savedClaudeKey(env, true), mine = !!saved && saved.owner === account.email;
+  if (request.method === "GET") return sharedJson({ set: !!saved, mine, end: mine ? saved.key.slice(-4) : null });
+  if (request.method !== "POST") return sharedJson({ error: "Method not allowed" }, 405);
+  if (saved && !mine) return sharedJson({ error: "Another account set the key.", code: "not_owner" }, 403);
+  const body = parseObject(await request.json().catch(() => ({})));
+  const key = String(body.key || "").trim();
+  if (!key) {
+    await env.SYNC.delete(CLAUDE_KEY_SLOT); claudeKeyCache = null;
+    return sharedJson({ ok: true, set: false, mine: false, end: null });
+  }
+  if (!CLAUDE_KEY_FORMAT.test(key)) return sharedJson({ error: "That isn't a Claude API key.", code: "invalid_key" }, 400);
+  const check = await checkClaudeKey(key);
+  if (check === "refused") return sharedJson({ error: "Claude refused this key.", code: "invalid_key" }, 400);
+  await env.SYNC.put(CLAUDE_KEY_SLOT, JSON.stringify({ key, owner: account.email, at: Date.now() }));
+  claudeKeyCache = null;
+  return sharedJson({ ok: true, set: true, mine: true, end: key.slice(-4), checked: check === "ok" });
+}
 async function callClaude(env, system, user, max = 600, models = MODELS, careful = false) {
   let failure = null;
   for (const model of models) {
@@ -273,8 +326,8 @@ async function callClaude(env, system, user, max = 600, models = MODELS, careful
   throw failure;
 }
 
-/* ---------------- Philosophy conversation (service key) ---------------- */
-// Philosophy replies run here with the service key, so the dashboard needs no personal key.
+/* ---------------- Philosophy conversation ---------------- */
+// Philosophy replies run here with the Claude key saved from the app.
 // Only signed-in accounts may ask; the system prompt is built here from the question and the
 // chosen thinker (never taken from the client), and each account has a daily allowance.
 var PHILO_MODELS = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-haiku-4-5-20251001"];
@@ -288,7 +341,8 @@ async function philoReplyRoute(env, request) {
   const account = await authAccount(env, request);
   if (account?.unavailable) return account.response;
   if (!account) return sharedJson({ error: "Sign in to get Philosophy replies.", code: "signin_required" }, 401);
-  if (!env.ANTHROPIC_API_KEY) return sharedJson({ error: "The daily server has no Claude key configured.", code: "server_unconfigured" }, 503);
+  const apiKey = await claudeKey(env);
+  if (!apiKey) return sharedJson({ error: "Add your Claude API key in Settings.", code: "missing_key" }, 503);
   const body = await request.json().catch(() => ({}));
   const question = String(body.question || "").replace(/\s+/g, " ").trim().slice(0, 400);
   const thinker = String(body.thinker || "").trim();
@@ -310,7 +364,7 @@ async function philoReplyRoute(env, request) {
     try {
       res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         body: JSON.stringify(claudeBody(model, 400, philoSystem(question, philosopher), messages, "low")), signal: AbortSignal.timeout(45000)
       });
     } catch { last = 504; break; }
@@ -324,8 +378,8 @@ async function philoReplyRoute(env, request) {
     if (![400, 403, 404].includes(res.status)) break;
   }
   const code = last === 401 ? "invalid_key" : last === 429 ? "rate_limit" : "service_error";
-  const error = code === "invalid_key" ? "The daily server's Claude key was rejected." : code === "rate_limit" ? "Claude is busy right now. Try again in a minute."
-    : last === 402 ? "The daily server's Anthropic account has a billing problem." : last === 403 ? "The daily server's Claude key isn't allowed to use the Philosophy models." : "Claude couldn't answer right now. Try again.";
+  const error = code === "invalid_key" ? "Claude refused the API key in Settings." : code === "rate_limit" ? "Claude is busy right now. Try again in a minute."
+    : last === 402 ? "The Anthropic account behind the API key has a billing problem." : last === 403 ? "The API key in Settings can't use the Philosophy models." : "Claude couldn't answer right now. Try again.";
   return sharedJson({ error, code }, 502);
 }
 
@@ -621,7 +675,7 @@ function protectedDailyStorage(storage) {
   return guarded;
 }
 function generationError(error) {
-  if (error && [401, 403].includes(error.status)) return { state: "invalid_key", message: "The API key was rejected. Update it before retrying." };
+  if (error && [401, 403].includes(error.status)) return { state: "invalid_key", message: "Claude refused the API key in Settings." };
   if (error && error.status === 429) return { state: "rate_limit", message: "The content service reached its request limit. Wait a moment, then retry. Saved tiles are kept." };
   if (error && error.status >= 500) return { state: "service_error", message: "The content provider is temporarily unavailable. Try again later. Saved tiles are kept." };
   if (error && (error.code === "invalid_content" || error instanceof SyntaxError)) return { state: "invalid_content", message: "The service returned incomplete content. Retry this tile; saved tiles are kept." };
@@ -635,7 +689,7 @@ function sharedResult(date, record, keys, fallback) {
   SHARED_KEYS.forEach(key => {
     if (validDailyContent(key, record.content && record.content[key])) {
       content[key] = record.content[key]; status[key] = { state: "ready" };
-    } else if (!keys.includes(key)) status[key] = { state: "disabled", message: "Enable this tile in Settings → Daily content." };
+    } else if (!keys.includes(key)) status[key] = { state: "disabled", message: "Turn this tile on in Settings › Tiles." };
     else status[key] = record.status && record.status[key] || fallback || { state: "missing", message: "Today's content has not loaded yet." };
   });
   return { date, content, status, frozen: true, retryMissingOnly: true };
@@ -878,7 +932,7 @@ class DailyCoordinator {
   }
   async shared({ date, keys: requested, generate }) {
     if (!validDate(date)) return sharedJson({ error: "Invalid date" }, 400);
-    const env = this.env, active = await activeSharedKeys(env), storageKey = "day:" + date;
+    const env = await withClaudeKey(this.env), active = await activeSharedKeys(env), storageKey = "day:" + date;
     let record = await this.storage.get(storageKey);
     if (!record) record = { content: parseObject(await env.SYNC.get("shared:" + date)), status: {} };
     record.status = record.status || {};
@@ -887,7 +941,7 @@ class DailyCoordinator {
     const pending = keys.filter(key => !validDailyContent(key, record.content[key]) && generate && canGenerateDate(date));
     for (const key of pending) record.status[key] = env.ANTHROPIC_API_KEY
       ? { state: "processing", startedAt: Date.now() }
-      : { state: "missing_key", message: "The server API key is missing. Your personal API key is not required for this tile." };
+      : { state: "missing_key", message: "Add your Claude API key in Settings." };
     // Reserve the batch before any provider call. Independent tiles can load in
     // parallel; commits stay ordered so a slow tile cannot overwrite its neighbour.
     await this.storage.put(storageKey, record);
@@ -986,7 +1040,7 @@ class DailyCoordinator {
     }
     if (validDailyContent(key, record.content[key])) { await this.storage.put(storageKey, record); return sharedJson({ date, content: record.content, status: { [key]: { state: "ready" } }, frozen: true }); }
     if (!canGenerateDate(date)) record.status[key] = { state: "error", message: "Only the current logical day can be loaded." };
-    else if (!textPresent(apiKey)) record.status[key] = { state: "missing_key", message: "Add your Anthropic API key in Settings to load Academic." };
+    else if (!(apiKey = (await savedClaudeKey(this.env))?.key || (textPresent(apiKey) ? apiKey : "") || this.env.ANTHROPIC_API_KEY || "")) record.status[key] = { state: "missing_key", message: "Add your Claude API key in Settings." };
     else if (!course || !textPresent(course.id) || !textPresent(course.name) || !textPresent(course.content)) record.status[key] = { state: "missing_course", message: "Add course notes before loading Academic." };
     else {
       record.status[key] = { state: "processing", startedAt: Date.now() };
@@ -1082,6 +1136,7 @@ var index_default = {
       return authService(env, url.pathname.slice(6), { password: body.password, token });
     }
     if (url.pathname === "/philo/reply" && request.method === "POST") return philoReplyRoute(env, request);
+    if (url.pathname === "/account/claude-key") return claudeKeyRoute(env, request);
     if (url.pathname === "/daily/personal" && request.method === "POST") {
       const account = await authAccount(env, request); if (account?.unavailable) return account.response; if (!account) return sharedJson({ error: "Not signed in" }, 401);
       const body = await request.json().catch(() => ({}));
