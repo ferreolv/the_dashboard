@@ -6480,23 +6480,11 @@ function App({forceSignIn=false,initialAuthMode="login"}){
     });
     if(additions.length) appendDailyRecall("spanish",additions);
   };
-  /* German feeds recall from its quiz questions plus every vocab word (the answer is the
-     translation alone). */
-  const learnGerman=de=>{
-    setRitual("german");
-    if(!de || recallList.some(x=>x.type==="german"&&x.addedOn===todayKey)) return;
-    const additions=[];
-    (de.quiz||[]).forEach(q=>{ if(!q) return; additions.push(newRecallItem({ id:uid(), type:"german", addedOn:todayKey, title:"Deutsch · "+de.thema, quiz:{ prompts:[q.prompt], options:q.options, answer:q.answer, explain:q.explain } })); });
-    const vocab=de.vocab||[];
-    vocab.forEach((v,i)=>{
-      const decoys=vocab.filter((_,j)=>j!==i).map(x=>x.fr);
-      const base=[v.fr,...decoys].slice(0,3); while(base.length<3) base.push("—");
-      const order=[0,1,2].sort(()=>Math.random()-0.5);
-      const options=order.map(idx=>base[idx]); const answer=order.indexOf(0);
-      additions.push(newRecallItem({ id:uid(), type:"german", addedOn:todayKey, title:"Vokabel · "+de.thema, quiz:{ prompts:[`Que veut dire « ${v.de} » ?`], options, answer, explain:"" } }));
-    });
-    if(additions.length) appendDailyRecall("german",additions);
-  };
+  /* Deutsch makes no Recall cards: learning it only marks the tile done. */
+  const learnGerman=()=>setRitual("german");
+  /* Any German card left in the deck (or brought back by an older copy from another device)
+     leaves it. Done after the first account check, so the cleaned deck is what syncs. */
+  useEffect(()=>{ if(syncChecked&&recallList.some(x=>x&&x.type==="german")) persistRecall(previous=>previous.filter(x=>!(x&&x.type==="german"))); },[syncChecked,recallList]);
   const learnAcademic=a=>{ setRitual("academic"); if(a&&a.quiz&&a.quiz.length && !recallList.some(x=>x.type==="academic"&&x.addedOn===todayKey)){
     const additions=a.quiz.filter(Boolean).map(q=>newRecallItem({ id:uid(), type:"academic", addedOn:todayKey, title:(a.courseName?a.courseName+" · ":"")+a.concept, quiz:{ prompts:[q.prompt], options:q.options, answer:q.answer, explain:q.explain } }));
     if(additions.length) appendDailyRecall("academic",additions);
@@ -7607,6 +7595,9 @@ function RecallCard({items,order,onSave,onComplete,onIncomplete}){
   const [view,setView]=useState(null);
   const [flipped,setFlipped]=useState(false);
   useEffect(()=>{ const raw=JSON.stringify(session); try{ if(localStorage.getItem("fefe_recallSession")===raw) return; }catch{} save("recallSession",session); },[session]);
+  // a card that leaves the deck (removed, or taken out by another device) leaves today's session too
+  useEffect(()=>{ const ids=new Set((items||[]).map(x=>x&&x.id));
+    setSession(s=>Object.values(s.rows).some(entries=>entries.some(e=>!ids.has(e.id)))?buildRecallSession(items,todayKey,s):s); },[items]);
   const keys=recallRowOrder(session,order);
   const total=recallSessionSize(session), finished=recallSessionDone(session);
   const doneRef=useRef(null);
